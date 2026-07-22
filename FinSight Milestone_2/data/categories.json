@@ -1,0 +1,44 @@
+{
+    "Food": {
+        "Vegetables": "Household",
+        "Milk": "Household",
+        "Snacks": "Lifestyle",
+        "Hotel": "Lifestyle"
+    },
+    "Bills": {
+        "Mobile": "Rent & Utilities",
+        "Internet": "Rent & Utilities",
+        "Electricity": "Rent & Utilities"
+    },
+    "Transport": {
+        "Petrol": "Lifestyle",
+        "Repair": "Lifestyle",
+        "auto": "Lifestyle",
+        "Texi": "Lifestyle"
+    },
+    "Health": {
+        "Medical": "Health & Insurance",
+        "Insurance": "Health & Insurance"
+    },
+    "Savings": {
+        "FD": "Savings",
+        "RD": "Savings",
+        "MF": "Savings"
+    },
+    "Other": {
+        "Misc": "Lifestyle"
+    },
+    "EMI": {
+        "emi": "Lifestyle",
+        "bank": "Lifestyle"
+    },
+    "fashion": {
+        "t-shirt": "Lifestyle"
+    },
+    "Entertainment": {
+        "movies": "Lifestyle"
+    },
+    "shopping": {
+        "home deco": "Lifestyle"
+    }
+}

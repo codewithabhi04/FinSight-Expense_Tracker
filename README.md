@@ -1,78 +1,105 @@
-# 💰 FinSight – Personal Finance Management System (Milestone 1)
+# 💰 FinSight – Personal Finance Management System
 
-FinSight is a **Personal Finance Management System** developed using **Python, Streamlit, and SQLite**. It helps users manage their daily finances by tracking expenses, monitoring budgets, viewing financial insights, and generating reports through a simple and interactive dashboard.
-
-This repository contains the implementation of **Milestone 1** of the FinSight project.
+FinSight is a Personal Finance Management System developed using **Python, Streamlit, and SQLite**. The application helps users manage their personal finances by tracking expenses, monitoring budgets, managing investments, and planning financial goals through an interactive dashboard.
 
 ---
 
-## 📌 Milestone 1 Objectives
+# 📌 Project Overview
 
-- Secure User Authentication
-- Expense Tracking
-- Budget Management
-- Dashboard Analytics
-- User Profile Management
-- Report Generation
+The project is divided into two milestones:
+
+- **Milestone 1:** Core Personal Finance Management
+- **Milestone 2:** Investment Portfolio Management & Financial Goal Planning
 
 ---
 
-## ✨ Features
+# 🚀 Milestone 1
+
+Milestone 1 focuses on the core financial management features.
+
+## Features
 
 ### 🔐 User Authentication
 - User Registration
 - Secure Login
-- Password Hashing
+- Password Encryption using bcrypt
 - Forgot Password
 - Session Management
 
 ### 💸 Expense Management
-- Add New Expense
-- Category & Subcategory Selection
-- Payment Mode Tracking
-- Expense Notes
-- View All Expenses
+- Add Expense
+- View Expenses
 - Delete Expense
+- Expense Categories
+- Payment Mode
+- Notes
 
 ### 📊 Dashboard
-- Monthly Expense Summary
-- Income Overview
-- Savings Calculation
+- Monthly Income
+- Monthly Expenses
+- Savings
 - Savings Percentage
-- Category-wise Spending Analysis
-- Daily Expense Trend Charts
+- Expense Trend Analysis
+- Category-wise Expense Distribution
 
 ### 👤 Profile Management
 - Update Personal Information
-- Salary Details
-- Phone Number
-- Gender
-- Job Information
-- Address
+- Salary Information
+- Contact Details
 
-### 📑 Reports
-- Monthly Report Generation
-- Export Reports as PDF
-- Export Reports as CSV
-- Email Report Delivery
+### 📄 Reports
+- Generate Monthly Reports
+- Export PDF
+- Export CSV
+- Email Reports
 
 ---
 
-## 🛠️ Tech Stack
+# 🚀 Milestone 2
 
-| Technology | Purpose |
-|------------|---------|
-| Python | Backend Logic |
-| Streamlit | User Interface |
-| SQLite | Database |
-| Pandas | Data Processing |
-| Plotly | Interactive Charts |
-| Matplotlib | Data Visualization |
-| bcrypt | Password Security |
+Milestone 2 extends the application by introducing investment management and financial goal tracking.
+
+## Features
+
+### 📈 Investment Portfolio Management
+- Add Investment
+- View Portfolio
+- Manage Holdings
+- Update Current Market Price
+- Delete Investments
+
+### 📊 Portfolio Analytics
+- Total Invested Amount
+- Current Portfolio Value
+- Total Returns
+- Return Percentage
+- Asset Allocation Chart
+- Portfolio Performance Graph
+- Top Holdings Table
+
+### 🎯 Financial Goal Planning
+- Create Financial Goals
+- View Goal Progress
+- Track Goal Status
+- Add Funds to Goals
+- Monthly Saving Recommendation
+- Delete Goals
 
 ---
 
-## 📂 Project Structure
+# 🛠️ Technology Stack
+
+- Python
+- Streamlit
+- SQLite
+- Pandas
+- Plotly
+- Matplotlib
+- bcrypt
+
+---
+
+# 📂 Project Structure
 
 ```
 FinSight/
@@ -80,12 +107,14 @@ FinSight/
 ├── app.py
 ├── auth.py
 ├── dashboard.py
+├── investments.py
+├── goals.py
 ├── expense_service.py
 ├── expense_db.py
 ├── reports.py
 ├── profile.py
-├── utils.py
 ├── database.py
+├── utils.py
 ├── assets/
 ├── data/
 ├── requirements.txt
@@ -94,27 +123,27 @@ FinSight/
 
 ---
 
-## 🚀 Installation
+# ⚙️ Installation
 
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/your-username/FinSight-Milestone-1.git
-```
-
-### 2. Navigate to Project
+Clone the repository
 
 ```bash
-cd FinSight-Milestone-1
+git clone https://github.com/your-username/FinSight.git
 ```
 
-### 3. Install Dependencies
+Move into the project directory
+
+```bash
+cd FinSight
+```
+
+Install the required packages
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Run the Application
+Run the application
 
 ```bash
 streamlit run app.py
@@ -122,84 +151,56 @@ streamlit run app.py
 
 ---
 
-## 📸 Screenshots
+# 📊 Key Features
 
-### Login Page
-> Add screenshot here
-
-### Dashboard
-> Add screenshot here
-
-### Add Expense
-> Add screenshot here
-
-### View Expenses
-> Add screenshot here
-
-### Reports
-> Add screenshot here
-
-### Profile
-> Add screenshot here
-
----
-
-## 📊 Dashboard Features
-
-- Monthly Income
-- Monthly Expenses
-- Savings
-- Savings Percentage
-- Expense Distribution
-- Expense Trend Analysis
-
----
-
-## 📈 Reports
-
-Users can generate:
-
-- PDF Reports
-- CSV Reports
-- Monthly Financial Summary
-- Email Reports
-
----
-
-## 🔒 Security Features
-
-- Password Hashing
 - Secure Authentication
-- User Session Management
-- Data Validation
-
----
-
-## 🎯 Milestone 1 Completed Modules
-
-- ✅ User Authentication
-- ✅ Expense Tracking
-- ✅ Budget Monitoring
-- ✅ Dashboard Analytics
-- ✅ Profile Management
-- ✅ Monthly Reports
-- ✅ PDF Export
-- ✅ CSV Export
-- ✅ Email Report Delivery
-
----
-
-## 🔄 Future Enhancements (Milestone 2)
-
+- Expense Tracking
+- Dashboard Analytics
+- Budget Monitoring
 - Investment Portfolio Management
-- Asset Allocation
-- Return Calculation
+- Portfolio Performance Analysis
 - Financial Goal Planning
-- Portfolio Analytics Dashboard
+- PDF & CSV Report Generation
 
 ---
 
-## 👨‍💻 Author
+# 📸 Screenshots
+
+- Login Page
+- Dashboard
+- Add Expense
+- View Expenses
+- Reports
+- Investment Dashboard
+- Add Investment
+- Manage Holdings
+- Financial Goals
+
+(Add screenshots here)
+
+---
+
+# 🔒 Security
+
+- Password Hashing using bcrypt
+- Secure Login
+- SQLite Database
+- Input Validation
+
+---
+
+# 🔮 Future Enhancements
+
+- Stock Market API Integration
+- Real-Time Investment Prices
+- AI-Based Financial Insights
+- Expense Prediction
+- Mobile Application
+- Cloud Database Integration
+
+---
+
+# 👨‍💻 Author
 
 **Abhishek Ghatmal**
 
@@ -207,6 +208,6 @@ M.Sc. Data Science Student
 
 ---
 
-## 📜 License
+# 📜 License
 
 This project is developed for educational and academic purposes.

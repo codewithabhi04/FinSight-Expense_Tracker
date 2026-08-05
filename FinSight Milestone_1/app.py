@@ -46,8 +46,8 @@ create_expense_table()
 
 # ---------------- EMAIL CONFIG ----------------
 
-GMAIL_ID = "abhishekghatmal1@gmail.com"
-APP_PASSWORD = "psoe elbs urgw uztw"
+GMAIL_ID = used your email id 
+APP_PASSWORD = used your password 
 
 
 # -------------------------------------------------

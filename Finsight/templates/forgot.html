@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Forgot Password{% endblock %}
+{% block heading %}Forgot Password{% endblock %}
+{% block content %}
+<p style="font-size:13px;color:#555;">
+    Enter your registered email and we'll send a password reset link to it.
+</p>
+<form method="POST" action="{{ url_for('forgot_password') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="identifier">Email</label>
+    <input type="text" id="identifier" name="identifier" required>
+
+    <button type="submit">Send Reset Link</button>
+</form>
+<div class="links">
+    <a href="{{ url_for('login') }}">Back to Log In</a>
+</div>
+{% endblock %}

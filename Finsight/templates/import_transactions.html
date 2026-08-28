@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Import Transactions{% endblock %}
+{% block heading %}Import Transactions from CSV{% endblock %}
+{% block content %}
+<p style="font-size:13px;color:#555;">
+    Upload a CSV exported from your bank or from your own records. The file must have
+    these column headers (any order): <code>date, description, amount, type</code>.
+    <code>type</code> should be <code>income</code> or <code>expense</code>.
+    Categories are guessed automatically from the description and fall back to
+    "Others" / "Other Income" if nothing matches.
+</p>
+
+<pre style="background:#f9fafb; border:1px solid #e5e7eb; border-radius:6px; padding:10px; font-size:12px; overflow-x:auto;">date,description,amount,type
+2026-07-01,Salary credit,85000,income
+2026-07-03,Swiggy order,450,expense
+2026-07-05,Uber ride,180,expense</pre>
+
+<form method="POST" action="{{ url_for('import_transactions') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="csv_file">CSV File</label>
+    <input type="file" id="csv_file" name="csv_file" accept=".csv" required>
+
+    <button type="submit">Upload & Import</button>
+</form>
+
+<div class="links">
+    <a href="{{ url_for('expenses') }}">Back to Expenses</a>
+</div>
+{% endblock %}

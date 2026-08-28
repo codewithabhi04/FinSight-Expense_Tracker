@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Financial Goals{% endblock %}
+{% block card_class %}wide{% endblock %}
+{% block heading %}Financial Goals{% endblock %}
+{% block content %}
+
+<div class="section-title" style="margin-top:0;">Create a Goal</div>
+<p style="font-size:13px;color:#6b7280;">
+    Set an optional monthly auto-contribution — it will be deducted from your savings
+    as a real expense (category "Goal Contribution") each month, so your goal progress
+    stays connected to your actual income and spending.
+    {% if monthly_income %}Your current monthly income is {{ monthly_income | money }}.{% endif %}
+</p>
+<form method="POST" action="{{ url_for('goals') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="grid-2">
+        <div>
+            <label for="goal_name">Goal Name</label>
+            <input type="text" id="goal_name" name="goal_name" placeholder="e.g. Buy a Home" required>
+        </div>
+        <div>
+            <label for="goal_type">Goal Type</label>
+            <select id="goal_type" name="goal_type" required>
+                {% for t in goal_types %}
+                <option value="{{ t }}">{{ t }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    <div class="grid-2">
+        <div>
+            <label for="target_amount">Target Amount</label>
+            <input type="number" step="0.01" min="0.01" id="target_amount" name="target_amount" required>
+        </div>
+        <div>
+            <label for="target_date">Target Date</label>
+            <input type="date" id="target_date" name="target_date" value="{{ today }}" required>
+        </div>
+    </div>
+    <label for="monthly_contribution">Monthly Auto-Contribution (optional)</label>
+    <input type="number" step="0.01" min="0" id="monthly_contribution" name="monthly_contribution"
+           placeholder="e.g. 5000 — leave blank or 0 to contribute manually instead">
+    <button type="submit">Create Goal</button>
+</form>
+
+<div class="section-title">Your Goals</div>
+{% for g in goals %}
+<div style="border:1px solid #e5e7eb; border-radius:8px; padding:16px; margin-bottom:14px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+        <div>
+            <strong>{{ g['row']['goal_name'] }}</strong>
+            <span class="tag {% if g['row']['status'] == 'Completed' %}income{% else %}expense{% endif %}" style="margin-left:8px;">
+                {{ g['row']['status'] }}
+            </span>
+            <div style="font-size:12px; color:#6b7280; margin-top:4px;">
+                {{ g['row']['goal_type'] }} ·
+                Target: {{ g['row']['target_amount'] | money }} by {{ g['row']['target_date'] }}
+                {% if g['days_left'] is not none %} · {{ g['days_left'] }} day(s) left{% endif %}
+                {% if g['row']['monthly_contribution'] and g['row']['monthly_contribution'] > 0 %}
+                    · 🔁 Auto-contributes {{ g['row']['monthly_contribution'] | money }}/month
+                {% endif %}
+            </div>
+        </div>
+        <form method="POST" action="{{ url_for('delete_goal', goal_id=g['row']['id']) }}"
+              onsubmit="return confirm('Delete this goal?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn-danger">Delete</button>
+        </form>
+    </div>
+
+    <div style="margin-top:10px;">
+        <div class="progress-bar"><div class="fill" style="width: {{ g['pct'] }}%;"></div></div>
+        <span style="font-size:12px; color:#6b7280;">
+            {{ g['row']['current_amount'] | money }} / {{ g['row']['target_amount'] | money }}
+            ({{ '%.1f' | format(g['pct']) }}%)
+        </span>
+    </div>
+
+    {% if g['row']['status'] != 'Completed' %}
+    <form method="POST" action="{{ url_for('contribute_to_goal', goal_id=g['row']['id']) }}"
+          style="display:flex; gap:8px; margin-top:10px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="number" step="0.01" min="0.01" name="amount" placeholder="Add a one-time contribution" required
+               style="flex:1;">
+        <button type="submit" style="width:auto; margin:0; padding:8px 14px;">Contribute</button>
+    </form>
+    <div style="font-size:11px; color:#9ca3af; margin-top:4px;">
+        Recorded as an expense (Goal Contribution), so it reduces this month's savings.
+    </div>
+    {% endif %}
+</div>
+{% else %}
+<p style="text-align:center; color:#9ca3af;">No goals created yet.</p>
+{% endfor %}
+{% endblock %}

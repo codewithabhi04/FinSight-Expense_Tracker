@@ -1,0 +1,9 @@
+Flask
+python-dotenv
+werkzeug
+requests
+reportlab
+openpyxl
+yfinance
+Flask-Limiter
+gunicorn

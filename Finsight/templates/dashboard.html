@@ -1,0 +1,398 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block card_class %}wide{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="dash-toolbar">
+    <div>
+        <div class="dash-greeting">{{ greeting }}, {{ current_user['name'].split(' ')[0] }} 👋</div>
+        <div class="dash-sub">
+            {% if is_current_month %}Here's how {{ current_month }} looks so far{% else %}Viewing {{ current_month }}{% endif %}
+        </div>
+    </div>
+    <div class="dash-actions">
+        <form method="GET" action="{{ url_for('dashboard') }}">
+            <select name="month" onchange="this.form.submit()">
+                {% for m in available_months %}
+                <option value="{{ m }}" {% if m == current_month %}selected{% endif %}>{{ m }}</option>
+                {% endfor %}
+            </select>
+        </form>
+        <a href="{{ url_for('expenses') }}" class="quick-btn">+ Expense</a>
+        <a href="{{ url_for('investments') }}" class="quick-btn">+ Investment</a>
+        <a href="{{ url_for('goals') }}" class="quick-btn">+ Goal</a>
+    </div>
+</div>
+
+{% if not recent_transactions and total_invested == 0 and active_goal_count == 0 %}
+<div class="panel" style="border-color:#B9CDF7; background:var(--brand-light);">
+    <div class="panel-header"><h2>👋 Welcome to FinSight — let's get you set up</h2></div>
+    <p style="font-size:13px; color:#374151; margin-bottom:12px;">
+        Your dashboard will fill in automatically as you add data. Here's a quick checklist:
+    </p>
+    <ol style="font-size:13px; color:#374151; padding-left:18px; line-height:1.9;">
+        <li><a href="{{ url_for('expenses') }}">Add your income & expenses</a> — or <a href="{{ url_for('import_transactions') }}">import a CSV</a> to add several at once</li>
+        <li><a href="{{ url_for('budgets') }}">Set monthly budgets</a> per category to track overspending</li>
+        <li><a href="{{ url_for('investments') }}">Add your investments</a> — use the live price lookup to auto-fill current prices</li>
+        <li><a href="{{ url_for('goals') }}">Create a financial goal</a> and optionally set a monthly auto-contribution</li>
+        <li><a href="{{ url_for('recurring') }}">Set up recurring transactions</a> for salary, rent, and subscriptions so you don't re-enter them every month</li>
+    </ol>
+</div>
+{% endif %}
+
+<!-- ============ Overview ============ -->
+<div class="stats-grid">
+    <div class="stat-card income">
+        <div class="icon">💰</div>
+        <div class="label">Total Income</div>
+        <div class="value">{{ total_income | money }}</div>
+        {% if income_change_pct is not none %}
+            <div class="sub" style="color: {% if income_change_pct > 0 %}#0E5C34{% else %}#8A2323{% endif %};">
+                {% if income_change_pct > 0 %}▲{% elif income_change_pct < 0 %}▼{% else %}—{% endif %}
+                {{ income_change_pct | abs }}% vs last month
+            </div>
+        {% endif %}
+    </div>
+    <div class="stat-card expense">
+        <div class="icon">💳</div>
+        <div class="label">Total Expenses</div>
+        <div class="value">{{ total_expenses | money }}</div>
+        {% if expense_change_pct is not none %}
+            <div class="sub" style="color: {% if expense_change_pct > 0 %}#8A2323{% else %}#0E5C34{% endif %};">
+                {% if expense_change_pct > 0 %}▲{% elif expense_change_pct < 0 %}▼{% else %}—{% endif %}
+                {{ expense_change_pct | abs }}% vs last month
+            </div>
+        {% endif %}
+    </div>
+    <div class="stat-card savings">
+        <div class="icon">🐖</div>
+        <div class="label">Savings</div>
+        <div class="value">{{ savings | money }}</div>
+        {% if savings_change_pct is not none %}
+            <div class="sub" style="color: {% if savings_change_pct > 0 %}#0E5C34{% else %}#8A2323{% endif %};">
+                {% if savings_change_pct > 0 %}▲{% elif savings_change_pct < 0 %}▼{% else %}—{% endif %}
+                {{ savings_change_pct | abs }}% vs last month
+            </div>
+        {% endif %}
+    </div>
+    <div class="stat-card budget">
+        <div class="icon">🎯</div>
+        <div class="label">Budget Utilization</div>
+        <div class="value">{{ budget_utilization }}%</div>
+    </div>
+</div>
+
+<!-- ============ Insights teaser ============ -->
+<div class="panel" style="background: var(--brand-light); border-color:#C9DAF8;">
+    <div class="panel-header">
+        <h2>🧠 Financial Insights <span style="font-size:11px; font-weight:700; color:var(--brand-dark); background:#fff; padding:2px 8px; border-radius:999px; margin-left:6px;">NEW</span></h2>
+        <a href="{{ url_for('analytics') }}">View full analysis →</a>
+    </div>
+    <p style="font-size:13px; color:#4b5563; margin:0;">
+        See your financial health score, personalized budget recommendations, and spending pattern analysis.
+    </p>
+</div>
+
+<!-- ============ Investments panel ============ -->
+<div class="panel">
+    <div class="panel-header">
+        <h2>📈 Investments</h2>
+        <a href="{{ url_for('investments') }}">Manage investments →</a>
+    </div>
+
+    {% if total_invested > 0 %}
+        <div class="panel-subgrid">
+            <div class="mini-stat">
+                <div class="label">Total Invested</div>
+                <div class="value">{{ total_invested | money }}</div>
+            </div>
+            <div class="mini-stat">
+                <div class="label">Current Value</div>
+                <div class="value">{{ total_investment_value | money }}</div>
+            </div>
+            <div class="mini-stat">
+                <div class="label">Overall Returns</div>
+                <div class="value" style="color: {% if investment_returns >= 0 %}#0E5C34{% else %}#8A2323{% endif %};">
+                    {{ investment_returns | money }} ({{ investment_returns_pct }}%)
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div>
+                <div style="font-size:13px; font-weight:700; margin-bottom:8px;">Asset Allocation</div>
+                {% for a in asset_allocation %}
+                {% set colors = ['#2458D6', '#B7791F', '#16814A', '#6D5BD0', '#D23C3C', '#0E7C86'] %}
+                <div class="allocation-bar-row">
+                    <span class="swatch" style="background: {{ colors[loop.index0 % colors|length] }};"></span>
+                    <span class="name">{{ a['asset_type'] }}</span>
+                    <span class="pct">{{ '%.1f' | format(a['pct']) }}%</span>
+                </div>
+                {% endfor %}
+            </div>
+            <div>
+                <div style="font-size:13px; font-weight:700; margin-bottom:8px;">Top Holdings</div>
+                <table style="margin-top:0;">
+                    <thead><tr><th>Asset</th><th>Value</th><th>Return</th></tr></thead>
+                    <tbody>
+                        {% for h in top_holdings %}
+                        <tr>
+                            <td>{{ h['row']['asset_name'] }}</td>
+                            <td>{{ h['current_value'] | money }}</td>
+                            <td style="color: {% if h['gain_pct'] >= 0 %}#0E5C34{% else %}#8A2323{% endif %};">
+                                {{ '%.1f' | format(h['gain_pct']) }}%
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="chart-empty">
+            <div class="icon">📈</div>
+            <p>No investments added yet.</p>
+            <a href="{{ url_for('investments') }}" class="btn-secondary quick-btn">Add your first holding</a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- ============ Goals panel ============ -->
+<div class="panel">
+    <div class="panel-header">
+        <h2>🎯 Financial Goals <span style="font-size:12px; font-weight:500; color:#6b7280;">({{ active_goal_count }} active)</span></h2>
+        <a href="{{ url_for('goals') }}">Manage goals →</a>
+    </div>
+
+    {% if goal_summaries %}
+        {% for g in goal_summaries %}
+        <div style="margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
+                <span>
+                    {{ g['row']['goal_name'] }}
+                    {% if g['row']['monthly_contribution'] and g['row']['monthly_contribution'] > 0 %}
+                        <span style="color:#6b7280; font-size:11px;">
+                            (🔁 {{ g['row']['monthly_contribution'] | money }}/mo from savings)
+                        </span>
+                    {% endif %}
+                </span>
+                <span style="color:#6b7280;">
+                    {{ g['row']['current_amount'] | money }} / {{ g['row']['target_amount'] | money }}
+                    ({{ '%.0f' | format(g['pct']) }}%)
+                </span>
+            </div>
+            <div class="progress-bar"><div class="fill" style="width: {{ g['pct'] }}%;"></div></div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="chart-empty">
+            <div class="icon">🏁</div>
+            <p>No active goals yet.</p>
+            <a href="{{ url_for('goals') }}" class="btn-secondary quick-btn">Create your first goal</a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- ============ Expenses & trends ============ -->
+<div class="panel">
+    <div class="panel-header">
+        <div style="display:flex;align-items:center;gap:12px;">
+            <h2 style="margin:0;">💳 Expenses</h2>
+
+            <form method="GET" action="{{ url_for('dashboard') }}" style="margin:0;">
+                <select
+                    id="trendRange"
+                    name="period"
+                    onchange="this.form.submit()"
+                    style="padding:6px 12px;border:1px solid #d1d5db;border-radius:8px;">
+
+                    <option value="this_month" {% if period == "this_month" %}selected{% endif %}>
+                        This Month
+                    </option>
+
+                    <option value="last_month" {% if period == "last_month" %}selected{% endif %}>
+                        Last Month
+                    </option>
+
+                    <option value="3_months" {% if period == "3_months" %}selected{% endif %}>
+                        Last 3 Months
+                    </option>
+
+                    <option value="6_months" {% if period == "6_months" %}selected{% endif %}>
+                        Last 6 Months
+                    </option>
+
+                </select>
+            </form>
+        </div>
+
+        <a href="{{ url_for('expenses') }}">Manage expenses →</a>
+    </div>
+    <div class="grid-2" style="margin-bottom:0;">
+        <div>
+            <div style="font-size:13px; font-weight:700; margin-bottom:8px;">Breakdown by Category</div>
+            {% if category_breakdown %}
+                <div style="max-width:260px; margin:4px auto 0;">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            {% else %}
+                <div class="chart-empty">
+                    <div class="icon">📊</div>
+                    <p>No expenses recorded this month.</p>
+                    <a href="{{ url_for('expenses') }}" class="btn-secondary quick-btn">Add a transaction</a>
+                </div>
+            {% endif %}
+        </div>
+        <div>
+            <div style="font-size:13px; font-weight:700; margin-bottom:8px;">
+                {% if period == "this_month" %}
+                    Income vs Expenses (Weekly)
+                {% elif period == "last_month" %}
+                    Income vs Expenses (Weekly)
+                {% elif period == "3_months" %}
+                    Income vs Expenses (Last 3 Months)
+                {% else %}
+                    Income vs Expenses (Last 6 Months)
+                {% endif %}
+            </div>
+            {% if trend_labels %}
+                <canvas id="trendChart" height="220"></canvas>
+            {% else %}
+                <div class="chart-empty">
+                    <div class="icon">📉</div>
+                    <p>Not enough history yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- ============ Recent transactions ============ -->
+<div class="panel">
+    <div class="panel-header">
+        <h2>🕒 Recent Transactions</h2>
+        <a href="{{ url_for('expenses') }}">View all →</a>
+    </div>
+    <table>
+        <thead>
+            <tr><th>Date</th><th>Description</th><th>Category</th><th>Type</th><th>Amount</th></tr>
+        </thead>
+        <tbody>
+            {% for t in recent_transactions %}
+            <tr>
+                <td>{{ t['transaction_date'] }}</td>
+                <td>{{ t['description'] or '—' }}</td>
+                <td>{{ t['category_name'] }}</td>
+                <td><span class="tag {{ t['type'] }}">{{ t['type'] }}</span></td>
+                <td>{{ t['amount'] | money }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="empty-note">No transactions yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if current_user and current_user['role'] == 'admin' %}
+<div class="links" style="margin-top:8px;"><a href="{{ url_for('admin_users') }}">Admin</a></div>
+{% endif %}
+
+{% if category_breakdown or trend_labels %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+    var finsightTooltip = {
+        backgroundColor: '#0F2A52',
+        titleColor: '#fff',
+        bodyColor: '#DCE5F5',
+        padding: 10,
+        cornerRadius: 8,
+        displayColors: false,
+        titleFont: { size: 12, weight: '700' },
+        bodyFont: { size: 12 }
+    };
+
+    {% if category_breakdown %}
+    {% set catColors = ['#2458D6', '#B7791F', '#16814A', '#6D5BD0', '#D23C3C', '#0E7C86', '#C2447D', '#4B7BEA'] %}
+    new Chart(document.getElementById('categoryChart'), {
+        type: 'pie',
+        data: {
+            labels: {{ category_breakdown | map(attribute='category_name') | list | tojson }},
+            datasets: [{
+                data: {{ category_breakdown | map(attribute='total') | list | tojson }},
+                backgroundColor: [{% for c in category_breakdown %}{{ catColors[loop.index0 % catColors|length] | tojson }}{% if not loop.last %},{% endif %}{% endfor %}],
+                borderColor: '#ffffff',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            maintainAspectRatio: true,
+            aspectRatio: 1,
+            plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 }, padding: 8 } },
+                tooltip: finsightTooltip
+            }
+        }
+    });
+    {% endif %}
+
+    {% if trend_labels %}
+    new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: {
+            labels: {{ trend_labels | tojson }},
+            datasets: [
+                {
+                    label: 'Income',
+                    data: {{ trend_income | tojson }},
+                    borderColor: '#16814A',
+                    backgroundColor: 'rgba(22,129,74,0.1)',
+                    tension: 0.4,
+                    fill: false,
+                    pointRadius: 4,
+                    pointHoverRadius: 7
+                },
+                {
+                    label: 'Expenses',
+                    data: {{ trend_expenses | tojson }},
+                    borderColor: '#D23C3C',
+                    backgroundColor: 'rgba(210,60,60,0.1)',
+                    tension: 0.4,
+                    fill: false,
+                    pointRadius: 4,
+                    pointHoverRadius: 7
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            interaction: {
+                mode: 'index',
+                intersect: false
+            },
+
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                },
+                tooltip: finsightTooltip
+            },
+
+            elements: {
+                point: {
+                    radius: 4,
+                    hoverRadius: 7
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    {% endif %}
+</script>
+{% endif %}
+{% endblock %}

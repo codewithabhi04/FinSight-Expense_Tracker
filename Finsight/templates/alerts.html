@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Alerts{% endblock %}
+{% block card_class %}wide{% endblock %}
+{% block heading %}Alerts & Notifications{% endblock %}
+{% block content %}
+
+<div class="panel">
+    <div class="panel-header">
+        <h2>🔔 All Notifications</h2>
+        {% if notifications %}
+        <form method="POST" action="{{ url_for('mark_all_alerts_read') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn-secondary" style="width:auto; margin:0; padding:7px 14px; font-size:12.5px;">
+                Mark all as read
+            </button>
+        </form>
+        {% endif %}
+    </div>
+
+    {% if notifications %}
+    <div class="notif-list">
+        {% for n in notifications %}
+        <div class="notif-item {{ 'unread' if not n['is_read'] }}" style="display:flex; align-items:flex-start; gap:12px;">
+            <div class="notif-icon {{ n['type'] }}">
+                {% if n['type'] == 'budget' %}⚠️{% elif n['type'] == 'investment' %}📈{% elif n['type'] == 'goal' %}🏁{% else %}🔔{% endif %}
+            </div>
+            <div style="flex:1;">
+                <div class="notif-title">{{ n['title'] }}</div>
+                <div class="notif-message">{{ n['message'] }}</div>
+                <div class="notif-time">{{ n['created_at'][:16] | replace('T', ' ') }}</div>
+            </div>
+            {% if not n['is_read'] %}
+            <form method="POST" action="{{ url_for('mark_alert_read', notification_id=n['id']) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-secondary" style="width:auto; margin:0; padding:5px 10px; font-size:11.5px;">
+                    Mark read
+                </button>
+            </form>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-note">
+        No notifications yet. Budget alerts, investment updates, and goal reminders will show up here
+        as you use FinSight.
+    </p>
+    {% endif %}
+</div>
+
+{% endblock %}

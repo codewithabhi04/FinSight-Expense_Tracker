@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Admin — Users{% endblock %}
+{% block card_class %}wide{% endblock %}
+{% block heading %}Admin — All Users{% endblock %}
+{% block content %}
+
+<p style="font-size:13px;color:#555;">
+    Visible only to accounts with role = <code>admin</code>.
+</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Currency</th>
+            <th>Transactions</th>
+            <th>Total Income</th>
+            <th>Total Expenses</th>
+            <th>Joined</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in users %}
+        <tr>
+            <td>{{ u['name'] }}</td>
+            <td>{{ u['email'] }}</td>
+            <td><span class="tag {% if u['role'] == 'admin' %}income{% else %}expense{% endif %}">{{ u['role'] }}</span></td>
+            <td>{{ u['currency'] }}</td>
+            <td>{{ u['transaction_count'] }}</td>
+            <td>{{ u['total_income'] | money }}</td>
+            <td>{{ u['total_expenses'] | money }}</td>
+            <td>{{ u['created_at'][:10] }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" style="text-align:center;color:#9ca3af;">No users yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="links" style="margin-top:24px;">
+    <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+</div>
+{% endblock %}

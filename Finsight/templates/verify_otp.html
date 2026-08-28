@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Verify Your Email{% endblock %}
+{% block heading %}Verify Your Email{% endblock %}
+{% block content %}
+<p style="font-size:13px;color:#555;">
+    We sent a 6-digit code to <strong>{{ email }}</strong>. Enter it below to finish
+    creating your account. The code expires in 10 minutes.
+</p>
+<form method="POST" action="{{ url_for('verify_otp') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="email" value="{{ email }}">
+
+    <label for="otp">Verification Code</label>
+    <input type="text" id="otp" name="otp" class="otp-input" inputmode="numeric"
+           pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" required autofocus>
+
+    <button type="submit">Verify & Create Account</button>
+</form>
+
+<form method="POST" action="{{ url_for('resend_otp') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="email" value="{{ email }}">
+    <button type="submit" class="btn-link">Didn't get a code? Resend</button>
+</form>
+
+<div class="links">
+    <a href="{{ url_for('register') }}">Use a different email</a>
+</div>
+{% endblock %}

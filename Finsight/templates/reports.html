@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block card_class %}wide{% endblock %}
+{% block heading %}Reports — {{ selected_month }}{% endblock %}
+{% block content %}
+
+<div class="reports-toolbar">
+    <form method="GET" action="{{ url_for('reports') }}">
+        <select name="month" onchange="this.form.submit()">
+            {% for m in months %}
+            <option value="{{ m }}" {% if m == selected_month %}selected{% endif %}>
+                {{ m }}
+            </option>
+            {% endfor %}
+        </select>
+    </form>
+    <div class="export-actions">
+        <a class="export-btn pdf" href="{{ url_for('export_report_pdf', month=selected_month) }}">📄 Export PDF</a>
+        <a class="export-btn excel" href="{{ url_for('export_report_excel', month=selected_month) }}">📊 Export Excel</a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card income">
+        <div class="icon">💰</div>
+        <div class="label">Total Income</div>
+        <div class="value">{{ income | money }}</div>
+    </div>
+    <div class="stat-card expense">
+        <div class="icon">💳</div>
+        <div class="label">Total Expenses</div>
+        <div class="value">{{ expenses | money }}</div>
+    </div>
+    <div class="stat-card savings">
+        <div class="icon">🐖</div>
+        <div class="label">Savings</div>
+        <div class="value">{{ savings | money }}</div>
+        <div class="sub" style="color:#6b7280;">{{ savings_rate }}% of income</div>
+    </div>
+    <div class="stat-card invest">
+        <div class="icon">💼</div>
+        <div class="label">Net Worth</div>
+        <div class="value">{{ net_worth | money }}</div>
+        <div class="sub" style="color:#6b7280;">Savings + investment value</div>
+    </div>
+</div>
+
+<div class="two-col">
+    <div class="panel">
+        <div class="panel-header"><h2>🥧 Spending by Category</h2></div>
+        <table>
+            <thead><tr><th>Category</th><th>Amount</th></tr></thead>
+            <tbody>
+                {% for row in category_breakdown %}
+                <tr><td>{{ row['category_name'] }}</td><td>{{ row['total'] | money }}</td></tr>
+                {% else %}
+                <tr><td colspan="2" style="text-align:center;color:#9ca3af;">No expenses recorded this month.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="panel">
+        <div class="panel-header"><h2>🎯 Budget Utilization</h2></div>
+        <table>
+            <thead><tr><th>Category</th><th>Budget</th><th>Spent</th><th>%</th></tr></thead>
+            <tbody>
+                {% for b in budget_rows %}
+                {% set pct = (b['spent'] / b['amount'] * 100) if b['amount'] > 0 else 0 %}
+                <tr>
+                    <td>{{ b['category_name'] }}</td>
+                    <td>{{ b['amount'] | money }}</td>
+                    <td>{{ b['spent'] | money }}</td>
+                    <td style="color: {% if pct > 100 %}#991b1b{% else %}#166534{% endif %}; font-weight:700;">
+                        {{ '%.0f' | format(pct) }}%
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" style="text-align:center;color:#9ca3af;">No budgets set for this month.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <h2>📈 Investment Portfolio</h2>
+        <a href="{{ url_for('investments') }}">Manage investments →</a>
+    </div>
+    {% if holdings %}
+    <div class="panel-subgrid">
+        <div class="mini-stat">
+            <div class="label">Total Invested</div>
+            <div class="value">{{ total_invested | money }}</div>
+        </div>
+        <div class="mini-stat">
+            <div class="label">Current Value</div>
+            <div class="value">{{ total_current | money }}</div>
+        </div>
+        <div class="mini-stat">
+            <div class="label">Overall Returns</div>
+            <div class="value" style="color: {% if overall_gain >= 0 %}#166534{% else %}#991b1b{% endif %};">
+                {{ overall_gain | money }} ({{ overall_gain_pct }}%)
+            </div>
+        </div>
+    </div>
+    <table>
+        <thead><tr><th>Asset</th><th>Type</th><th>Invested</th><th>Current Value</th><th>Return</th></tr></thead>
+        <tbody>
+            {% for h in holdings %}
+            <tr>
+                <td>{{ h['row']['asset_name'] }}</td>
+                <td>{{ h['row']['asset_type'] }}</td>
+                <td>{{ h['invested'] | money }}</td>
+                <td>{{ h['current'] | money }}</td>
+                <td style="color: {% if h['gain_pct'] >= 0 %}#166534{% else %}#991b1b{% endif %};">
+                    {{ '%.1f' | format(h['gain_pct']) }}%
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-note">No investments added yet.</p>
+    {% endif %}
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <h2>🏁 Financial Goals</h2>
+        <a href="{{ url_for('goals') }}">Manage goals →</a>
+    </div>
+    {% if goal_rows %}
+    {% for g in goal_rows %}
+    <div style="margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
+            <span>{{ g['row']['goal_name'] }} <span class="tag {% if g['row']['status'] == 'Completed' %}income{% else %}expense{% endif %}">{{ g['row']['status'] }}</span></span>
+            <span style="color:#6b7280;">{{ g['row']['current_amount'] | money }} / {{ g['row']['target_amount'] | money }} ({{ '%.0f' | format(g['pct']) }}%)</span>
+        </div>
+        <div class="progress-bar"><div class="fill" style="width: {{ g['pct'] }}%;"></div></div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p class="empty-note">No goals created yet.</p>
+    {% endif %}
+</div>
+
+<div class="panel">
+    <div class="panel-header"><h2>🕒 All Transactions — {{ selected_month }}</h2></div>
+    <table>
+        <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Type</th><th>Amount</th></tr></thead>
+        <tbody>
+            {% for t in transactions %}
+            <tr>
+                <td>{{ t['transaction_date'] }}</td>
+                <td>{{ t['description'] or '—' }}</td>
+                <td>{{ t['category_name'] }}</td>
+                <td><span class="tag {{ t['type'] }}">{{ t['type'] }}</span></td>
+                <td>{{ t['amount'] | money }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" style="text-align:center;color:#9ca3af;">No transactions this month.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

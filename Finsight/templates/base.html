@@ -1,0 +1,767 @@
+{% macro icon(name, cls="nav-icon") %}{% if name == 'dashboard' %}<svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg>
+{% elif name == 'card' %}<svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5.5" width="20" height="13" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+{% elif name == 'target' %}<svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1"/></svg>
+{% elif name == 'trend' %}<svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9.5 10.5 13.5 14.5 21 6"/><polyline points="14.5 6 21 6 21 12.5"/></svg>
+{% elif name == 'flag' %}<svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="22" x2="4" y2="3"/><path d="M4 4h15l-3 4.5L19 13H4"/></svg>
+{% elif name == 'repeat' %}<svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+{% elif name == 'pulse' %}<svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+{% elif name == 'file' %}<svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+{% elif name == 'bell' %}<svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+{% elif name == 'user' %}<svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+{% elif name == 'shield' %}<svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+{% elif name == 'logout' %}<svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+{% elif name == 'menu' %}<svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+{% elif name == 'tag' %}<svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 11 3.83A2 2 0 0 0 9.59 3.24L3 3v6.59a2 2 0 0 0 .59 1.41l9.58 9.59a2 2 0 0 0 2.83 0l4.59-4.59a2 2 0 0 0 0-2.83Z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>
+{% endif %}{% endmacro %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}FinSight{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232458D6'/%3E%3Crect x='7' y='18' width='4' height='8' rx='1' fill='%23fff'/%3E%3Crect x='14' y='12' width='4' height='14' rx='1' fill='%23fff'/%3E%3Crect x='21' y='7' width='4' height='19' rx='1' fill='%2393B4F5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+    * { box-sizing: border-box; }
+    :root {
+        --sidebar-w: 240px;
+        --brand: #2458D6;
+        --brand-2: #4B7BEA;
+        --brand-dark: #173C93;
+        --brand-light: #EAF0FD;
+        --bg: #F5F7FA;
+        --card-bg: #ffffff;
+        --border: #E3E8F0;
+        --text: #1A2438;
+        --muted: #64748B;
+        --income: #16814A;
+        --expense: #D23C3C;
+        --income-bg: #E7F6EC;
+        --expense-bg: #FCEAEA;
+        --c-savings: #0E7C86;
+        --c-savings-bg: #E1F1F2;
+        --c-budget: #B7791F;
+        --c-budget-bg: #FBF0DD;
+        --c-invest: #6D5BD0;
+        --c-invest-bg: #EDEAFA;
+        --c-goal: #C2447D;
+        --c-goal-bg: #FBE7F0;
+        --sidebar-bg: #0F2A52;
+        --sidebar-bg-active: #17396F;
+        --sidebar-text: #AFC0DE;
+        --shadow-sm: 0 1px 2px rgba(20, 30, 50, 0.05);
+        --shadow-md: 0 6px 18px rgba(20, 30, 50, 0.08);
+        --shadow-lg: 0 20px 44px rgba(10, 18, 34, 0.24);
+        --radius: 12px;
+    }
+    body {
+        font-family: 'Inter', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        background: var(--bg);
+        margin: 0;
+        color: var(--text);
+        -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, .brand-word, .auth-brand-word { font-family: 'Inter', sans-serif; letter-spacing: -0.01em; }
+    .num, .stat-card .value, .mini-stat .value, .ring-label .score, .otp-input {
+        font-family: 'IBM Plex Mono', 'Courier New', monospace;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* --- App shell: sidebar + main --- */
+    .app-shell { display: flex; min-height: 100vh; }
+
+    .sidebar {
+        width: var(--sidebar-w);
+        flex-shrink: 0;
+        background: var(--sidebar-bg);
+        color: var(--sidebar-text);
+        display: flex;
+        flex-direction: column;
+        padding: 20px 0;
+    }
+    .sidebar .brand {
+        font-weight: 700;
+        font-size: 18px;
+        color: #fff;
+        padding: 0 22px 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+        margin-bottom: 14px;
+    }
+    .sidebar .brand .mark { flex-shrink: 0; }
+    .sidebar nav { flex: 1; display: flex; flex-direction: column; gap: 1px; padding: 0 10px; }
+    .sidebar nav a {
+        color: var(--sidebar-text);
+        text-decoration: none;
+        font-size: 13.5px;
+        font-weight: 500;
+        padding: 9px 12px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        transition: background 0.15s, color 0.15s;
+    }
+    .sidebar nav a .nav-icon { width: 17px; height: 17px; flex-shrink: 0; opacity: 0.85; }
+    .sidebar nav a:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .sidebar nav a.active {
+        background: var(--sidebar-bg-active);
+        color: #fff;
+    }
+    .sidebar nav a.active .nav-icon { opacity: 1; }
+    .sidebar nav a .badge {
+        margin-left: auto;
+        background: #E24C4C;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 1px 6px;
+        border-radius: 999px;
+        line-height: 1.5;
+    }
+    .sidebar .user-block {
+        padding: 16px 22px 4px;
+        border-top: 1px solid rgba(255,255,255,0.1);
+        margin-top: 10px;
+        font-size: 13px;
+    }
+    .sidebar .user-block .name { color: #fff; font-weight: 600; }
+    .sidebar .user-block .role { color: #7FA0E0; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+
+    .main-area { flex: 1; min-width: 0; }
+    .topbar {
+        background: var(--card-bg);
+        border-bottom: 1px solid var(--border);
+        padding: 16px 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .topbar h1 { font-size: 20px; margin: 0; font-weight: 700; }
+    .topbar .today {
+        font-size: 11px; color: var(--muted); font-weight: 700; letter-spacing: 0.05em;
+        border: 1px solid var(--border); padding: 5px 10px; border-radius: 999px;
+    }
+
+    .content { padding: 28px 30px 52px; }
+
+    /* --- Auth pages: split-screen layout (brand story + form) --- */
+    .auth-shell { min-height: 100vh; display: flex; }
+
+    .auth-side {
+        flex: 0 0 44%;
+        background: var(--sidebar-bg);
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        padding: 60px 56px;
+    }
+    .auth-decor { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .auth-side-inner { position: relative; z-index: 1; max-width: 420px; }
+    .auth-brand { display: flex; align-items: center; gap: 10px; color: #fff; margin-bottom: 34px; }
+    .auth-brand-word { font-weight: 700; font-size: 20px; }
+    .auth-brand-mobile { display: none; }
+
+    .auth-headline { font-size: 30px; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; margin-bottom: 14px; }
+    .auth-subhead { font-size: 14px; color: #AFC0DE; line-height: 1.6; margin: 0 0 36px; }
+
+    .auth-features { display: flex; flex-direction: column; gap: 18px; }
+    .auth-feature { display: flex; gap: 13px; align-items: flex-start; }
+    .auth-feature .ico {
+        width: 34px; height: 34px; border-radius: 9px; background: rgba(255,255,255,0.09);
+        display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #93B4F5;
+    }
+    .auth-feature .text strong { display: block; font-size: 13.5px; color: #fff; font-weight: 700; }
+    .auth-feature .text span { font-size: 12px; color: #9DB0D6; }
+
+    .auth-form-side {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 24px;
+        background: var(--card-bg);
+    }
+    .auth-form-card { width: 100%; max-width: 400px; }
+    .auth-form-card.wide { max-width: 480px; }
+
+    @media (max-width: 880px) {
+        .auth-side { display: none; }
+        .auth-form-side { padding: 44px 20px; }
+        .auth-brand-mobile { display: flex; align-items: center; gap: 10px; color: var(--text); margin-bottom: 24px; }
+        .auth-brand-mobile .auth-brand-word { color: var(--text); }
+    }
+
+    h1 { font-size: 21px; margin-top: 0; font-weight: 700; letter-spacing: -0.01em; }
+    label { display: block; font-size: 12.5px; font-weight: 600; margin: 14px 0 6px; color: var(--muted); }
+    input[type=text], input[type=email], input[type=password],
+    input[type=number], input[type=date], input[type=file], select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1.5px solid var(--border);
+        border-radius: 8px;
+        font-size: 14px;
+        font-family: inherit;
+        background: #fff;
+        color: var(--text);
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(36,88,214,0.14); }
+
+    button, .btn {
+        margin-top: 18px;
+        width: 100%;
+        padding: 11px;
+        background: var(--brand);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        transition: background 0.15s, transform 0.1s;
+    }
+    button:hover, .btn:hover { background: var(--brand-dark); }
+    button:active, .btn:active { transform: scale(0.98); }
+    .btn-secondary { background: #64748B; }
+    .btn-secondary:hover { background: #475569; }
+    .btn-danger { background: var(--expense); width: auto; margin-top: 0; padding: 6px 10px; font-size: 12px; }
+    .btn-danger:hover { background: #A82B2B; }
+    .btn-link {
+        background: none; border: none; color: var(--brand); width: auto;
+        margin-top: 10px; padding: 0; font-size: 13px; text-decoration: underline;
+    }
+    .btn-link:hover { background: none; color: var(--brand-dark); }
+
+    .flash { list-style: none; padding: 0; margin: 0 0 14px; }
+    .flash li { padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 8px; font-weight: 600; }
+    .flash li.error { background: var(--expense-bg); color: #8A2323; }
+    .flash li.success { background: var(--income-bg); color: #0E5C34; }
+    .links { margin-top: 16px; font-size: 13px; text-align: center; }
+    .links a { color: var(--brand); text-decoration: none; font-weight: 600; }
+
+    .password-wrapper { position: relative; }
+    .password-wrapper input { padding-right: 44px; }
+    .toggle-password {
+        position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
+        background: none; border: none; width: auto; margin: 0; padding: 6px 8px;
+        font-size: 16px; line-height: 1; cursor: pointer; color: var(--muted);
+    }
+    .toggle-password:hover { background: none; color: var(--text); }
+
+    .otp-input { font-size: 24px; letter-spacing: 9px; text-align: center; font-weight: 600; }
+
+    /* --- Dashboard-style widgets, used across pages --- */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 16px;
+        margin-bottom: 26px;
+    }
+    .stat-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px 18px;
+        box-shadow: var(--shadow-sm);
+        position: relative;
+        overflow: hidden;
+        transition: box-shadow 0.15s, transform 0.15s;
+    }
+    .stat-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+    .stat-card::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+        background: var(--brand); opacity: 0.9;
+    }
+    .stat-card.income::before { background: var(--income); }
+    .stat-card.expense::before { background: var(--expense); }
+    .stat-card.savings::before { background: var(--c-savings); }
+    .stat-card.budget::before { background: var(--c-budget); }
+    .stat-card.invest::before { background: var(--c-invest); }
+    .stat-card.goal::before { background: var(--c-goal); }
+    .stat-card .icon {
+        width: 36px; height: 36px; border-radius: 9px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 16px; margin-bottom: 10px;
+        background: var(--brand-light);
+    }
+    .stat-card.income .icon { background: var(--income-bg); }
+    .stat-card.expense .icon { background: var(--expense-bg); }
+    .stat-card.savings .icon { background: var(--c-savings-bg); }
+    .stat-card.budget .icon { background: var(--c-budget-bg); }
+    .stat-card.invest .icon { background: var(--c-invest-bg); }
+    .stat-card.goal .icon { background: var(--c-goal-bg); }
+
+    .stat-card .label { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .stat-card .value { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+    .stat-card.income .value { color: #0E5C34; }
+    .stat-card.expense .value { color: #8A2323; }
+    .stat-card.savings .value { color: #0A555D; }
+    .stat-card.budget .value { color: #8A5D16; }
+    .stat-card.invest .value { color: #4C3EA6; }
+    .stat-card.goal .value { color: #94305F; }
+    .stat-card .sub { font-size: 12px; margin-top: 4px; font-weight: 600; }
+
+    .panel {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+        margin-bottom: 22px;
+    }
+    .panel-header {
+        display: flex; align-items: center; justify-content: space-between;
+        margin-bottom: 14px;
+    }
+    .panel-header h2 { font-size: 15px; margin: 0; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .panel-header a { font-size: 12px; color: var(--brand); text-decoration: none; font-weight: 700; }
+    .panel-header a:hover { text-decoration: underline; }
+
+    .two-col { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px; }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #FAFBFD; }
+
+    .tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .tag.income { background: var(--income-bg); color: #0E5C34; }
+    .tag.expense { background: var(--expense-bg); color: #8A2323; }
+
+    .progress-bar { background: #EAEDF3; border-radius: 999px; height: 8px; overflow: hidden; }
+    .progress-bar .fill { background: var(--brand); height: 100%; border-radius: 999px; }
+    .progress-bar .fill.over { background: var(--expense); }
+
+    .section-title { font-size: 15px; font-weight: 700; margin: 26px 0 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* --- Expenses: search/filter bar + pagination --- */
+    .filter-bar {
+        display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+        background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+        padding: 10px; margin-bottom: 14px;
+    }
+    .filter-bar input, .filter-bar select { width: auto; flex: 1 1 130px; min-width: 110px; padding: 8px 10px; font-size: 12.5px; }
+    .filter-bar .filter-apply { width: auto; margin: 0; padding: 8px 16px; font-size: 12.5px; flex: 0 0 auto; }
+    .filter-bar .filter-clear { font-size: 12px; color: var(--muted); text-decoration: underline; white-space: nowrap; }
+    .pagination {
+        display: flex; align-items: center; justify-content: center; gap: 16px;
+        margin-top: 16px; font-size: 13px;
+    }
+    .pagination a {
+        color: var(--brand); text-decoration: none; font-weight: 600;
+        padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px;
+    }
+    .pagination a:hover { background: var(--brand-light); }
+    .pagination a.disabled { pointer-events: none; color: #C3CBD8; }
+    .pagination .page-info { color: var(--muted); }
+
+    .panel-subgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .mini-stat { background: var(--bg); border-radius: 8px; padding: 10px 12px; }
+    .mini-stat .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .mini-stat .value { font-size: 17px; font-weight: 700; margin-top: 2px; }
+    .empty-note { text-align: center; color: #9AA6B8; font-size: 13px; padding: 18px 0; }
+    .chart-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 30px 10px; }
+    .chart-empty .icon { font-size: 26px; margin-bottom: 8px; opacity: 0.6; }
+    .chart-empty p { margin: 0 0 12px; }
+    .allocation-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; }
+    .allocation-bar-row .swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+    .allocation-bar-row .name { flex: 1; }
+    .allocation-bar-row .pct { color: var(--muted); width: 48px; text-align: right; }
+
+    /* --- Milestone 3: Analytics & Alerts components --- */
+    .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 22px; overflow-x: auto; }
+    .tab-btn {
+        background: none; border: none; margin: 0; width: auto; padding: 10px 16px;
+        font-size: 13.5px; font-weight: 700; color: var(--muted); cursor: pointer;
+        border-bottom: 2px solid transparent; white-space: nowrap; transition: color 0.15s, border-color 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); background: none; }
+    .tab-btn.active { color: var(--brand); border-bottom-color: var(--brand); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .health-ring-wrap { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    .health-ring { position: relative; width: 128px; height: 128px; flex-shrink: 0; }
+    .health-ring svg { transform: rotate(-90deg); width: 100%; height: 100%; }
+    .health-ring .ring-bg { fill: none; stroke: #EAEDF3; stroke-width: 10; }
+    .health-ring .ring-fill { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.4s ease; }
+    .health-ring .ring-label {
+        position: absolute; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+    }
+    .health-ring .ring-label .score { font-size: 30px; font-weight: 700; line-height: 1; }
+    .health-ring .ring-label .out-of { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: 'Inter', sans-serif; }
+
+    .factor-row { margin-bottom: 12px; }
+    .factor-row .factor-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; font-weight: 600; }
+    .factor-row .factor-top .fscore { color: var(--muted); font-weight: 700; font-family: 'IBM Plex Mono', monospace; }
+    .factor-bar { background: #EAEDF3; border-radius: 999px; height: 7px; overflow: hidden; }
+    .factor-bar .fill { height: 100%; border-radius: 999px; background: var(--brand); }
+
+    .rec-card {
+        border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+        margin-bottom: 12px; background: #FAFBFD; display: flex; gap: 12px; align-items: flex-start;
+    }
+    .rec-card .rec-icon {
+        width: 30px; height: 30px; border-radius: 8px; background: var(--brand-light); color: var(--brand);
+        display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px;
+    }
+    .rec-card .rec-title { font-weight: 700; font-size: 13.5px; margin-bottom: 3px; }
+    .rec-card .rec-detail { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .rec-card .rec-savings { font-size: 11.5px; color: var(--income); font-weight: 700; margin-top: 4px; font-family: 'IBM Plex Mono', monospace; }
+
+    .notif-list .notif-item {
+        display: flex; gap: 12px; align-items: flex-start; padding: 13px 4px;
+        border-bottom: 1px solid var(--border);
+    }
+    .notif-list .notif-item:last-child { border-bottom: none; }
+    .notif-list .notif-item.unread { background: #FAFBFD; margin: 0 -12px; padding: 13px 12px; border-radius: 8px; }
+    .notif-icon {
+        width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center; font-size: 15px;
+    }
+    .notif-icon.budget { background: var(--expense-bg); }
+    .notif-icon.investment { background: var(--c-invest-bg); }
+    .notif-icon.goal { background: var(--c-goal-bg); }
+    .notif-icon.system { background: var(--c-savings-bg); }
+    .notif-title { font-weight: 700; font-size: 13.5px; }
+    .notif-message { font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+    .notif-time { font-size: 11px; color: #9AA6B8; margin-top: 4px; }
+
+    /* --- Milestone 4: Reports toolbar --- */
+    .reports-toolbar {
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: 12px; margin-bottom: 22px;
+    }
+    .reports-toolbar form { margin: 0; }
+    .reports-toolbar select {
+        width: auto; padding: 9px 12px; font-weight: 700; font-size: 13px;
+    }
+    .export-actions { display: flex; gap: 10px; }
+    .export-btn {
+        width: auto; margin: 0; padding: 10px 16px; font-size: 13px; font-weight: 700;
+        border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 7px;
+    }
+    .export-btn.pdf { background: var(--expense); color: #fff; }
+    .export-btn.pdf:hover { background: #A82B2B; }
+    .export-btn.excel { background: var(--income); color: #fff; }
+    .export-btn.excel:hover { background: #0E5C34; }
+
+    /* --- Dashboard greeting toolbar + quick actions --- */
+    /* --- Profile page --- */
+    .profile-header {
+        display: flex; align-items: center; gap: 18px; margin-bottom: 24px;
+        background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius);
+        padding: 22px 24px;
+    }
+    .profile-avatar {
+        width: 56px; height: 56px; border-radius: 50%; background: var(--brand);
+        color: #fff; font-weight: 700; font-size: 20px; font-family: 'IBM Plex Mono', monospace;
+        display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .profile-header-info { flex: 1; min-width: 0; }
+    .profile-name { font-size: 18px; font-weight: 700; }
+    .profile-email { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    .dash-toolbar {
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: 14px; margin-bottom: 24px;
+    }
+    .dash-greeting { font-size: 19px; font-weight: 700; }
+    .dash-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .dash-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .dash-actions form { margin: 0; }
+    .dash-actions select { width: auto; padding: 8px 10px; font-size: 12.5px; font-weight: 600; }
+    .quick-btn {
+        width: auto; margin: 0; padding: 8px 14px; font-size: 12.5px; font-weight: 700;
+        border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center;
+        background: var(--brand-light); color: var(--brand-dark); border: 1px solid #C9DAF8;
+    }
+    .quick-btn:hover { background: var(--brand); color: #fff; }
+
+    /* --- Toast-style flash messages inside the app shell --- */
+    .toast-wrap {
+        position: fixed; top: 18px; right: 18px; z-index: 1000; width: 320px; max-width: calc(100vw - 36px);
+    }
+    .toast-wrap .flash { margin: 0; }
+    .toast-wrap .flash li { box-shadow: var(--shadow-md); animation: toastIn 0.25s ease; }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
+
+    /* --- Generic button loading spinner --- */
+    .btn-spinner {
+        display: inline-block; width: 13px; height: 13px; border-radius: 50%;
+        border: 2px solid rgba(255,255,255,0.5); border-top-color: #fff;
+        animation: spin 0.7s linear infinite; vertical-align: -2px; margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* --- Mobile: collapsible sidebar --- */
+    .menu-toggle { display: none; }
+    .sidebar-backdrop { display: none; }
+    @media (max-width: 860px) {
+        .menu-toggle {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border);
+            background: none; margin: 0; padding: 0; color: var(--text);
+        }
+        .sidebar {
+            position: fixed; top: 0; left: 0; bottom: 0; z-index: 200;
+            transform: translateX(-100%); transition: transform 0.2s ease;
+        }
+        .app-shell.sidebar-open .sidebar { transform: translateX(0); }
+        .sidebar-backdrop {
+            display: none; position: fixed; inset: 0; background: rgba(10,18,34,0.4); z-index: 150;
+        }
+        .app-shell.sidebar-open .sidebar-backdrop { display: block; }
+        .content { padding: 20px 16px 40px; }
+        .topbar { padding: 14px 16px; }
+        .toast-wrap { left: 16px; right: 16px; width: auto; }
+    }
+
+    .bell-btn {
+        position: relative; width: auto; margin: 0; padding: 8px; background: none;
+        border: 1px solid var(--border); border-radius: 8px; font-size: 16px; text-decoration: none;
+        display: inline-flex; align-items: center; justify-content: center; color: var(--text);
+    }
+    .bell-btn:hover { background: var(--brand-light); border-color: var(--brand); }
+    .bell-btn .dot {
+        position: absolute; top: -4px; right: -4px; background: #E24C4C; color: #fff;
+        font-size: 10px; font-weight: 800; min-width: 16px; height: 16px; border-radius: 999px;
+        display: flex; align-items: center; justify-content: center; padding: 0 3px;
+        border: 1.5px solid var(--card-bg);
+    }
+</style>
+</head>
+<body>
+
+{% if current_user %}
+<div class="app-shell" id="appShell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <aside class="sidebar">
+        <div class="brand">
+            <svg class="mark" width="26" height="26" viewBox="0 0 32 32" fill="none">
+                <rect width="32" height="32" rx="8" fill="#2458D6"/>
+                <rect x="7" y="18" width="4" height="8" rx="1" fill="#fff"/>
+                <rect x="14" y="12" width="4" height="14" rx="1" fill="#fff"/>
+                <rect x="21" y="7" width="4" height="19" rx="1" fill="#93B4F5"/>
+            </svg>
+            <span class="brand-word">FinSight</span>
+        </div>
+        <nav>
+            <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">{{ icon('dashboard') }} Dashboard</a>
+            <a href="{{ url_for('expenses') }}" class="{{ 'active' if request.endpoint in ['expenses','import_transactions'] }}">{{ icon('card') }} Expenses</a>
+            <a href="{{ url_for('budgets') }}" class="{{ 'active' if request.endpoint == 'budgets' }}">{{ icon('target') }} Budgets</a>
+            <a href="{{ url_for('investments') }}" class="{{ 'active' if request.endpoint == 'investments' }}">{{ icon('trend') }} Investments</a>
+            <a href="{{ url_for('goals') }}" class="{{ 'active' if request.endpoint == 'goals' }}">{{ icon('flag') }} Goals</a>
+            <a href="{{ url_for('recurring') }}" class="{{ 'active' if request.endpoint == 'recurring' }}">{{ icon('repeat') }} Recurring</a>
+            <a href="{{ url_for('categories') }}" class="{{ 'active' if request.endpoint == 'categories' }}">{{ icon('tag') }} Categories</a>
+            <a href="{{ url_for('analytics') }}" class="{{ 'active' if request.endpoint == 'analytics' }}">{{ icon('pulse') }} Insights</a>
+            <a href="{{ url_for('reports') }}" class="{{ 'active' if request.endpoint == 'reports' }}">{{ icon('file') }} Reports</a>
+            <a href="{{ url_for('alerts') }}" class="{{ 'active' if request.endpoint == 'alerts' }}">
+                {{ icon('bell') }} Alerts
+                {% if unread_count %}<span class="badge">{{ unread_count }}</span>{% endif %}
+            </a>
+            <a href="{{ url_for('profile') }}" class="{{ 'active' if request.endpoint == 'profile' }}">{{ icon('user') }} Profile</a>
+            {% if current_user['role'] == 'admin' %}
+            <a href="{{ url_for('admin_users') }}" class="{{ 'active' if request.endpoint == 'admin_users' }}">{{ icon('shield') }} Admin</a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}">{{ icon('logout') }} Logout</a>
+        </nav>
+        <div class="user-block">
+            <div class="name">{{ current_user['name'] }}</div>
+            <div class="role">{{ current_user['role'] }}</div>
+        </div>
+    </aside>
+
+    <div class="main-area">
+        <div class="topbar">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle menu">{{ icon('menu', 'nav-icon') }}</button>
+                <h1>{% block heading %}{% endblock %}</h1>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px;">
+                <a href="{{ url_for('alerts') }}" class="bell-btn" title="Alerts">
+                    <i class="fa-solid fa-bell nav-icon"></i>
+                    {% if unread_count %}
+                    <span class="dot">{{ unread_count if unread_count < 10 else '9+' }}</span>
+                    {% endif %}
+                </a>
+                <span class="today">{{ current_user['currency'] }}</span>
+            </div>
+        </div>
+        <div class="content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                <div class="toast-wrap">
+                <ul class="flash">
+                {% for category, message in messages %}
+                  <li class="{{ category }}">{{ message }}</li>
+                {% endfor %}
+                </ul>
+                </div>
+              {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+</div>
+{% else %}
+<div class="auth-shell">
+    <div class="auth-side">
+        <svg class="auth-decor" viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="430" cy="80" r="180" fill="#2458D6" opacity="0.18"/>
+            <circle cx="60" cy="430" r="140" fill="#0E7C86" opacity="0.16"/>
+            <polyline points="40,300 130,260 200,300 280,190 350,220 440,110" fill="none" stroke="#93B4F5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+            <circle cx="40" cy="300" r="5" fill="#93B4F5" opacity="0.8"/>
+            <circle cx="200" cy="300" r="5" fill="#93B4F5" opacity="0.8"/>
+            <circle cx="280" cy="190" r="5" fill="#93B4F5" opacity="0.8"/>
+            <circle cx="440" cy="110" r="6" fill="#fff"/>
+        </svg>
+
+        <div class="auth-side-inner">
+            <div class="auth-brand">
+                <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+                    <rect width="32" height="32" rx="8" fill="#2458D6"/>
+                    <rect x="7" y="18" width="4" height="8" rx="1" fill="#fff"/>
+                    <rect x="14" y="12" width="4" height="14" rx="1" fill="#fff"/>
+                    <rect x="21" y="7" width="4" height="19" rx="1" fill="#93B4F5"/>
+                </svg>
+                <span class="auth-brand-word">FinSight</span>
+            </div>
+
+            <div class="auth-headline">{% block auth_headline %}Take control of your money{% endblock %}</div>
+            <p class="auth-subhead">{% block auth_subhead %}One place to track spending, grow investments, and hit your goals — backed by insights built from your own financial history.{% endblock %}</p>
+
+            <div class="auth-features">
+                <div class="auth-feature">
+                    <div class="ico">{{ icon('card', 'nav-icon') }}</div>
+                    <div class="text"><strong>Track every rupee</strong><span>Expenses auto-categorized as you go</span></div>
+                </div>
+                <div class="auth-feature">
+                    <div class="ico">{{ icon('trend', 'nav-icon') }}</div>
+                    <div class="text"><strong>Watch investments grow</strong><span>Live prices, real returns, one view</span></div>
+                </div>
+                <div class="auth-feature">
+                    <div class="ico">{{ icon('flag', 'nav-icon') }}</div>
+                    <div class="text"><strong>Hit your goals</strong><span>Automated contributions, real progress</span></div>
+                </div>
+                <div class="auth-feature">
+                    <div class="ico">{{ icon('pulse', 'nav-icon') }}</div>
+                    <div class="text"><strong>Get smarter every month</strong><span>A financial health score built for you</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-form-side">
+        <div class="auth-form-card {% block card_class %}{% endblock %}">
+            <div class="auth-brand auth-brand-mobile">
+                <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+                    <rect width="32" height="32" rx="8" fill="#2458D6"/>
+                    <rect x="7" y="18" width="4" height="8" rx="1" fill="#fff"/>
+                    <rect x="14" y="12" width="4" height="14" rx="1" fill="#fff"/>
+                    <rect x="21" y="7" width="4" height="19" rx="1" fill="#93B4F5"/>
+                </svg>
+                <span class="auth-brand-word">FinSight</span>
+            </div>
+            <h1>{% block heading2 %}{{ self.heading() }}{% endblock %}</h1>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                <ul class="flash">
+                {% for category, message in messages %}
+                  <li class="{{ category }}">{{ message }}</li>
+                {% endfor %}
+                </ul>
+              {% endif %}
+            {% endwith %}
+            {% block content2 %}{{ self.content() }}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+    document.querySelectorAll('.toggle-password').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var input = document.getElementById(btn.dataset.target);
+            if (!input) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = '🙈';
+                btn.setAttribute('aria-label', 'Hide password');
+            } else {
+                input.type = 'password';
+                btn.textContent = '👁';
+                btn.setAttribute('aria-label', 'Show password');
+            }
+        });
+    });
+
+    // Auto-dismiss flash messages after a few seconds so they don't clutter
+    // the page on every action (e.g. after adding a transaction).
+    document.querySelectorAll('.flash li').forEach(function (li, i) {
+        setTimeout(function () {
+            li.style.transition = 'opacity 0.4s ease';
+            li.style.opacity = '0';
+            setTimeout(function () { li.remove(); }, 400);
+        }, 4000 + i * 300);
+    });
+
+    // Mobile: slide-in sidebar toggle
+    (function () {
+        var shell = document.getElementById('appShell');
+        var toggle = document.getElementById('menuToggle');
+        var backdrop = document.getElementById('sidebarBackdrop');
+        if (!shell || !toggle) return;
+        function close() { shell.classList.remove('sidebar-open'); }
+        toggle.addEventListener('click', function () { shell.classList.toggle('sidebar-open'); });
+        if (backdrop) backdrop.addEventListener('click', close);
+        shell.querySelectorAll('.sidebar nav a').forEach(function (a) { a.addEventListener('click', close); });
+    })();
+
+    // Generic loading state on form submit — skips forms with their own
+    // onsubmit handler (e.g. delete-confirmation dialogs), since a cancelled
+    // confirm() shouldn't leave the button stuck in a spinner state.
+    document.querySelectorAll('form').forEach(function (form) {
+        if (form.hasAttribute('onsubmit') || form.method.toLowerCase() !== 'post') return;
+        form.addEventListener('submit', function () {
+            var btn = form.querySelector('button[type="submit"], form > button');
+            if (!btn || btn.disabled) return;
+            btn.dataset.originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="btn-spinner"></span>' + (btn.dataset.loadingText || 'Please wait…');
+        });
+    });
+
+    // Export buttons (PDF/Excel download links) — brief visual feedback
+    // since a file download doesn't otherwise show any loading state.
+    document.querySelectorAll('.export-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var original = btn.innerHTML;
+            btn.innerHTML = '<span class="btn-spinner"></span>Preparing…';
+            btn.style.pointerEvents = 'none';
+            setTimeout(function () {
+                btn.innerHTML = original;
+                btn.style.pointerEvents = '';
+            }, 2200);
+        });
+    });
+</script>
+
+</body>
+</html>

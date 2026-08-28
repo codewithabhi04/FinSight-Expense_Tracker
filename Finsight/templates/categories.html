@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Categories{% endblock %}
+{% block card_class %}wide{% endblock %}
+{% block heading %}Categories{% endblock %}
+{% block content %}
+
+<p style="font-size:13px;color:#6b7280; margin-top:-6px;">
+    Add your own categories (like "Pets" or "Subscriptions") alongside the defaults.
+    A category can't be deleted while it's still used by a transaction, budget, or
+    recurring transaction.
+</p>
+
+<form method="POST" action="{{ url_for('categories') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="grid-2">
+        <div>
+            <label for="name">Category Name</label>
+            <input type="text" id="name" name="name" placeholder="e.g. Pets, Subscriptions" maxlength="50" required>
+        </div>
+        <div>
+            <label for="type">Type</label>
+            <select id="type" name="type" required>
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+            </select>
+        </div>
+    </div>
+    <button type="submit">Add Category</button>
+</form>
+
+<div class="two-col">
+    <div>
+        <div class="section-title">Expense Categories</div>
+        <table>
+            <thead><tr><th>Name</th><th>In use</th><th></th></tr></thead>
+            <tbody>
+                {% for c in expense_categories %}
+                {% set uses = c['txn_count'] + c['budget_count'] + c['recurring_count'] %}
+                <tr>
+                    <td>{{ c['name'] }}</td>
+                    <td style="color:var(--muted); font-size:12.5px;">
+                        {% if uses %}{{ uses }} record{{ 's' if uses != 1 }}{% else %}Unused{% endif %}
+                    </td>
+                    <td>
+                        {% if uses == 0 %}
+                        <form method="POST" action="{{ url_for('delete_category', category_id=c['id']) }}"
+                              onsubmit="return confirm('Delete category \'{{ c['name'] }}\'?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn-danger">Delete</button>
+                        </form>
+                        {% else %}
+                        <span style="font-size:11px; color:#C3CBD8;">In use</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" style="text-align:center;color:#9ca3af;">No expense categories yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div>
+        <div class="section-title">Income Categories</div>
+        <table>
+            <thead><tr><th>Name</th><th>In use</th><th></th></tr></thead>
+            <tbody>
+                {% for c in income_categories %}
+                {% set uses = c['txn_count'] + c['budget_count'] + c['recurring_count'] %}
+                <tr>
+                    <td>{{ c['name'] }}</td>
+                    <td style="color:var(--muted); font-size:12.5px;">
+                        {% if uses %}{{ uses }} record{{ 's' if uses != 1 }}{% else %}Unused{% endif %}
+                    </td>
+                    <td>
+                        {% if uses == 0 %}
+                        <form method="POST" action="{{ url_for('delete_category', category_id=c['id']) }}"
+                              onsubmit="return confirm('Delete category \'{{ c['name'] }}\'?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn-danger">Delete</button>
+                        </form>
+                        {% else %}
+                        <span style="font-size:11px; color:#C3CBD8;">In use</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" style="text-align:center;color:#9ca3af;">No income categories yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

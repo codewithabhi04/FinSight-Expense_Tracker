@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+{% block title %}Investments{% endblock %}
+{% block card_class %}wide{% endblock %}
+{% block heading %}Investment Portfolio{% endblock %}
+{% block content %}
+
+<div class="stats-grid">
+    <div class="stat-card invest">
+        <div class="icon">💼</div>
+        <div class="label">Total Invested</div>
+        <div class="value">{{ total_invested | money }}</div>
+    </div>
+    <div class="stat-card invest">
+        <div class="icon">📈</div>
+        <div class="label">Current Value</div>
+        <div class="value">{{ total_current | money }}</div>
+    </div>
+    <div class="stat-card {% if overall_gain >= 0 %}income{% else %}expense{% endif %}">
+        <div class="icon">📊</div>
+        <div class="label">Unrealized Profit</div>
+        <div class="value"
+            style="color:{% if overall_gain >= 0 %}#16a34a{% else %}#dc2626{% endif %};">
+
+            {% if overall_gain >= 0 %}+{% endif %}
+            {{ overall_gain | money }}
+
+            ({{ "%.2f"|format(overall_gain_pct) }}%)
+        </div>
+    </div>
+    <div class="stat-card {% if realized_profit >= 0 %}income{% else %}expense{% endif %}">
+        <div class="icon">💰</div>
+
+        <div class="label">Realized Profit</div>
+
+        <div class="value"
+            style="color:{% if realized_profit >= 0 %}#16a34a{% else %}#dc2626{% endif %};">
+
+            {% if realized_profit >= 0 %}+{% endif %}
+            {{ realized_profit | money }}
+
+        </div>
+    </div>
+</div>
+
+{% if holdings %}
+<form method="POST" action="{{ url_for('refresh_prices') }}" style="margin-bottom:20px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn-secondary" style="width:auto; margin:0; padding:9px 16px;">
+        ⚡ Refresh All Prices (live market data)
+    </button>
+    <span style="font-size:12px; color:#6b7280; margin-left:8px;">
+        Fetches Stocks, ETFs & Mutual Funds in parallel for a fast, one-click update. Gold/Bond/Other stay manual.
+    </span>
+</form>
+{% endif %}
+
+<div class="section-title" style="margin-top:0;">Add Investment</div>
+<p style="font-size:13px; color:#6b7280;">
+    For Stocks/ETFs, enter the exact NSE ticker (e.g. <code>HDFCBANK</code>, <code>TCS</code>, <code>INFY</code>).
+    For Mutual Funds, enter part of the scheme name (e.g. <code>ICICI Prudential Bluechip</code>).
+    Click <strong>Look Up Live Price</strong> to auto-fill both price fields — you can still edit them manually.
+</p>
+<form method="POST" action="{{ url_for('investments') }}" id="addInvestmentForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="grid-2">
+        <div>
+            <label for="asset_type">Asset Type</label>
+            <select id="asset_type" name="asset_type" required>
+                {% for t in asset_types %}
+                <option value="{{ t }}">{{ t }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="asset_name">Asset Name / Ticker</label>
+            <input type="text" id="asset_name" name="asset_name" placeholder="e.g. HDFCBANK" required>
+        </div>
+    </div>
+
+    <div style="margin: 10px 0;">
+        <button type="button" id="lookupBtn" class="btn-secondary" style="width:auto; margin:0; padding:8px 14px; font-size:13px;">
+            🔍 Look Up Live Price
+        </button>
+        <span id="lookupStatus" style="font-size:12px; margin-left:8px;"></span>
+    </div>
+
+    <div class="grid-2">
+        <div>
+            <label for="quantity">Quantity / Units</label>
+            <input type="number" step="0.0001" min="0.0001" id="quantity" name="quantity" required>
+        </div>
+        <div>
+            <label for="purchase_date">Purchase Date</label>
+            <input type="date" id="purchase_date" name="purchase_date" value="{{ today }}" required>
+        </div>
+    </div>
+    <div class="grid-2">
+        <div>
+            <label for="purchase_price">Purchase Price (per unit)</label>
+            <input type="number" step="0.01" min="0.01" id="purchase_price" name="purchase_price" required>
+        </div>
+        <div>
+            <label for="current_price">Current Price (per unit)</label>
+            <input type="number" step="0.01" min="0.01" id="current_price" name="current_price" required>
+        </div>
+    </div>
+    <button type="submit">Add Investment</button>
+</form>
+
+{% if allocation_list %}
+<div class="section-title">Asset Allocation</div>
+<table>
+    <thead><tr><th>Asset Type</th><th>Current Value</th><th>Allocation %</th></tr></thead>
+    <tbody>
+        {% for a in allocation_list %}
+        <tr>
+            <td>{{ a['asset_type'] }}</td>
+            <td>{{ a['value'] | money }}</td>
+            <td>{{ '%.1f' | format(a['pct']) }}%</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+
+<div class="section-title">Holdings</div>
+<table>
+    <thead>
+        <tr>
+            <th>Asset</th><th>Type</th><th>Qty</th><th>Avg. Cost</th>
+            <th>Current Price</th><th>Updated</th><th>Invested</th><th>Current Value</th><th>Returns</th><th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for h in holdings %}
+        <tr>
+            <td>{{ h['row']['asset_name'] }}</td>
+            <td>{{ h['row']['asset_type'] }}</td>
+            <td>{{ h['row']['quantity'] }}</td>
+            <td>{{ h['row']['purchase_price'] | money }}</td>
+            <td>
+                <form method="POST" action="{{ url_for('update_investment_price', investment_id=h['row']['id']) }}"
+                      style="display:flex; gap:4px; align-items:center;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="number" step="0.01" min="0.01" name="current_price"
+                           value="{{ h['row']['current_price'] }}" style="width:90px; padding:4px 6px;">
+                    <button type="submit" class="btn-secondary" style="width:auto; margin:0; padding:4px 8px; font-size:12px;">Update</button>
+                </form>
+            </td>
+            <td style="font-size:11px; color:#9ca3af;">{{ h['row']['updated_at'][:10] }}</td>
+            <td>{{ h['invested'] | money }}</td>
+            <td>{{ h['current'] | money }}</td>
+            <td style="color: {% if h['gain'] >= 0 %}#166534{% else %}#991b1b{% endif %};">
+                {{ h['gain'] | money }} ({{ '%.1f' | format(h['gain_pct']) }}%)
+            </td>
+            <td style="display:flex;gap:6px;align-items:center;">
+
+                <a href="{{ url_for('sell_investment',
+                        investment_id=h['row']['id']) }}"
+                class="btn-secondary"
+                style="padding:6px 12px;
+                        text-decoration:none;
+                        font-size:12px;">
+                    Sell
+                </a>
+
+                <form method="POST"
+                    action="{{ url_for('delete_investment',
+                    investment_id=h['row']['id']) }}"
+                    onsubmit="return confirm('Remove this investment?');">
+
+                    <input type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}">
+
+                    <button type="submit"
+                            class="btn-danger">
+                        Delete
+                    </button>
+
+                </form>
+
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10" style="text-align:center;color:#9ca3af;">No investments added yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="section-title" style="margin-top:30px;">
+    Investment Transaction History
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Asset</th>
+            <th>Category</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Profit / Loss</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for t in transactions %}
+
+        <tr>
+
+            <td>{{ t["transaction_date"] }}</td>
+
+            <td>
+                {% if t["transaction_type"] == "BUY" %}
+                    <span class="tag income">BUY</span>
+                {% else %}
+                    <span class="tag expense">SELL</span>
+                {% endif %}
+            </td>
+
+            <td>{{ t["asset_name"] }}</td>
+
+            <td>{{ t["asset_type"] }}</td>
+
+            <td>{{ t["quantity"] }}</td>
+
+            <td>{{ t["price"] | money }}</td>
+
+            <td>
+                {% if t["transaction_type"] == "BUY" %}
+                    —
+                {% elif t["profit"] >= 0 %}
+                    <span style="color:#16a34a;font-weight:700;">
+                        +{{ t["profit"] | money }}
+                    </span>
+                {% else %}
+                    <span style="color:#dc2626;font-weight:700;">
+                        {{ t["profit"] | money }}
+                    </span>
+                {% endif %}
+            </td>
+
+            <td>
+                <form method="POST"
+                    action="{{ url_for('delete_investment_transaction', transaction_id=t['id']) }}"
+                    onsubmit="return confirm('Delete this transaction?');">
+
+                    <input type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}">
+
+                    <button type="submit"
+                            class="btn-danger">
+                        Delete
+                    </button>
+
+                </form>
+            </td>
+
+        </tr>
+
+        {% else %}
+
+        <tr>
+            <td colspan="7"
+                style="text-align:center;color:#9ca3af;">
+                No investment transactions yet.
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+<script>
+    (function () {
+        var lookupBtn = document.getElementById('lookupBtn');
+        var statusEl = document.getElementById('lookupStatus');
+        var assetType = document.getElementById('asset_type');
+        var assetName = document.getElementById('asset_name');
+        var purchasePrice = document.getElementById('purchase_price');
+        var currentPrice = document.getElementById('current_price');
+
+        lookupBtn.addEventListener('click', function () {
+            var name = assetName.value.trim();
+            if (!name) {
+                statusEl.textContent = 'Enter an asset name first.';
+                statusEl.style.color = '#991b1b';
+                return;
+            }
+
+            statusEl.textContent = 'Looking up live price…';
+            statusEl.style.color = '#6b7280';
+
+            var url = '{{ url_for("lookup_price") }}?asset_type=' + encodeURIComponent(assetType.value) +
+                      '&asset_name=' + encodeURIComponent(name);
+
+            fetch(url)
+                .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
+                .then(function (result) {
+                    if (result.ok) {
+                        // Auto-fill both fields — the user can still edit them manually afterward,
+                        // e.g. if they actually bought it a few days ago at a different price.
+                        purchasePrice.value = result.data.price;
+                        currentPrice.value = result.data.price;
+                        statusEl.style.color = '#166534';
+                        statusEl.textContent = '✓ Live price: ' + result.data.price +
+                            (result.data.symbol ? ' (' + result.data.symbol + ')' : '') +
+                            ' — fields auto-filled, edit if needed.';
+                    } else {
+                        statusEl.style.color = '#991b1b';
+                        statusEl.textContent = result.data.error || 'Could not find a live price.';
+                    }
+                })
+                .catch(function () {
+                    statusEl.style.color = '#991b1b';
+                    statusEl.textContent = 'Lookup failed — check your internet connection, or enter the price manually.';
+                });
+        });
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+{% block title %}Insights{% endblock %}
+{% block card_class %}wide{% endblock %}
+{% block heading %}Financial Insights — {{ current_month }}{% endblock %}
+{% block content %}
+
+<div class="stats-grid">
+    <div class="stat-card savings">
+        <div class="icon">🐖</div>
+        <div class="label">Monthly Savings</div>
+        <div class="value">{{ health.savings | money }}</div>
+        <div class="sub" style="color:#6b7280;">{{ '%.1f' | format(health.savings_rate) }}% of income</div>
+    </div>
+    <div class="stat-card expense">
+        <div class="icon">💳</div>
+        <div class="label">Avg. Monthly Expenses</div>
+        <div class="value">{{ health.expenses | money }}</div>
+        {% if expense_change_pct is not none %}
+        <div class="sub" style="color: {% if expense_change_pct > 0 %}#991b1b{% else %}#166534{% endif %};">
+            {% if expense_change_pct > 0 %}▲{% elif expense_change_pct < 0 %}▼{% else %}—{% endif %}
+            {{ expense_change_pct | abs }}% vs last month
+        </div>
+        {% endif %}
+    </div>
+    <div class="stat-card budget">
+        <div class="icon">📊</div>
+        <div class="label">Projected Month-End Balance</div>
+        <div class="value">{{ projected_balance | money }}</div>
+        <div class="sub" style="color:#6b7280;">Based on spend so far this month</div>
+    </div>
+    <div class="stat-card invest">
+        <div class="icon">🏁</div>
+        <div class="label">Active Goals</div>
+        <div class="value">{{ active_goal_count }}</div>
+        <div class="sub" style="color:#6b7280;">Health score: {{ health.overall }}/100</div>
+    </div>
+</div>
+
+<div class="tabs">
+    <button type="button" class="tab-btn active" data-tab="overview">Overview</button>
+    <button type="button" class="tab-btn" data-tab="spending">Spending Analysis</button>
+    <button type="button" class="tab-btn" data-tab="recommendations">Budget Recommendations</button>
+    <button type="button" class="tab-btn" data-tab="health">Health Score</button>
+</div>
+
+<!-- ============ Overview ============ -->
+<div class="tab-panel active" id="tab-overview">
+    <div class="two-col">
+        <div class="panel">
+
+            <div class="panel-header"
+                style="display:flex;
+                        justify-content:space-between;
+                        align-items:center;">
+
+                <h2 style="margin:0;">
+                    💵 Cash Flow Trend
+                </h2>
+
+                <form method="GET"
+                    action="{{ url_for('analytics') }}"
+                    style="margin:0;">
+
+                    <select
+                        name="year"
+                        onchange="this.form.submit()"
+                        style="
+                            padding:6px 12px;
+                            border:1px solid #d1d5db;
+                            border-radius:8px;">
+
+                        {% for y in available_years %}
+                            <option value="{{ y }}"
+                                {% if y == selected_year %}selected{% endif %}>
+                                {{ y }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+
+                </form>
+
+            </div>
+
+            {% if trend_labels %}
+                <canvas id="cashFlowChart" height="220"></canvas>
+            {% else %}
+                <p class="empty-note">Not enough history yet — add a few months of transactions.</p>
+            {% endif %}
+        </div>
+        <div class="panel">
+            <div class="panel-header">
+                <h2>🔔 Recent Alerts</h2>
+                <a href="{{ url_for('alerts') }}">View all →</a>
+            </div>
+            {% if recent_notifications %}
+            <div class="notif-list">
+                {% for n in recent_notifications %}
+                <div class="notif-item {{ 'unread' if not n['is_read'] }}">
+                    <div class="notif-icon {{ n['type'] }}">
+                        {% if n['type'] == 'budget' %}⚠️{% elif n['type'] == 'investment' %}📈{% elif n['type'] == 'goal' %}🏁{% else %}🔔{% endif %}
+                    </div>
+                    <div>
+                        <div class="notif-title">{{ n['title'] }}</div>
+                        <div class="notif-message">{{ n['message'] }}</div>
+                        <div class="notif-time">{{ n['created_at'][:16] | replace('T', ' ') }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-note">No alerts yet — check back after adding transactions and budgets.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2>💡 Top Recommendation</h2>
+            <a href="#" onclick="showTab('recommendations'); return false;">See all →</a>
+        </div>
+        {% set top = recommendations[0] %}
+        <div class="rec-card" style="margin-bottom:0;">
+            <div class="rec-icon">💡</div>
+            <div>
+                <div class="rec-title">{{ top.title }}</div>
+                <div class="rec-detail">{{ top.detail }}</div>
+                {% if top.potential_savings %}
+                <div class="rec-savings">Potential savings: {{ top.potential_savings | money }}/month</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ Spending Analysis ============ -->
+<div class="tab-panel" id="tab-spending">
+    <div class="two-col">
+        <div class="panel">
+            <div class="panel-header"><h2>📊 Spending by Category</h2></div>
+            {% if spending_breakdown %}
+                <div style="max-width:230px; margin:4px auto 0;">
+                    <canvas id="spendingPieChart"></canvas>
+                </div>
+            {% else %}
+                <p class="empty-note">No expenses recorded this month.</p>
+            {% endif %}
+        </div>
+        <div class="panel">
+            <div class="panel-header"><h2>📋 Category Detail</h2></div>
+            <table>
+                <thead><tr><th>Category</th><th>This Month</th><th>Last Month</th><th>Change</th></tr></thead>
+                <tbody>
+                    {% for row in spending_breakdown %}
+                    <tr>
+                        <td>{{ row.category_name }}</td>
+                        <td>{{ row.total | money }}</td>
+                        <td>{{ row.prev | money }}</td>
+                        <td>
+                            {% if row.change_pct is not none %}
+                                <span style="color: {% if row.change_pct > 0 %}#991b1b{% else %}#166534{% endif %}; font-weight:700;">
+                                    {% if row.change_pct > 0 %}▲{% else %}▼{% endif %} {{ row.change_pct | abs | round(1) }}%
+                                </span>
+                            {% else %}
+                                <span style="color:#9ca3af;">new</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" style="text-align:center;color:#9ca3af;">No expenses recorded this month.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ============ Budget Recommendations ============ -->
+<div class="tab-panel" id="tab-recommendations">
+    <div class="panel">
+        <div class="panel-header">
+            <h2>💡 Smart Budget Recommendations</h2>
+        </div>
+        <p style="font-size:12.5px; color:#6b7280; margin-top:-6px; margin-bottom:16px;">
+            Generated from your own spending history — comparing this month against your recent average,
+            your savings rate, and your investment activity.
+        </p>
+        {% for rec in recommendations %}
+        <div class="rec-card">
+            <div class="rec-icon">💡</div>
+            <div>
+                <div class="rec-title">{{ rec.title }}</div>
+                <div class="rec-detail">{{ rec.detail }}</div>
+                {% if rec.potential_savings %}
+                <div class="rec-savings">Potential savings: {{ rec.potential_savings | money }}/month</div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- ============ Health Score ============ -->
+<div class="tab-panel" id="tab-health">
+    <div class="panel">
+        <div class="panel-header"><h2>❤️ Financial Health Score</h2></div>
+        <div class="health-ring-wrap">
+            <div class="health-ring">
+                <svg viewBox="0 0 120 120">
+                    <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+                    <circle class="ring-fill" cx="60" cy="60" r="52"
+                        stroke="{% if health.overall >= 85 %}#16a34a{% elif health.overall >= 70 %}#2563eb{% elif health.overall >= 50 %}#d97706{% else %}#dc2626{% endif %}"
+                        stroke-dasharray="{{ (health.overall / 100 * 326.7) | round(1) }} 326.7"></circle>
+                </svg>
+                <div class="ring-label">
+                    <div class="score">{{ health.overall }}</div>
+                    <div class="out-of">/ 100</div>
+                </div>
+            </div>
+            <div style="flex:1; min-width:240px;">
+                <div style="font-size:16px; font-weight:800; margin-bottom:2px;">{{ health.rating }}</div>
+                <p style="font-size:12.5px; color:#6b7280; margin:0 0 14px;">
+                    Based on your spending ratio, savings rate, investment mix, and housing/EMI load
+                    relative to income this month. This is a directional guide, not financial advice.
+                </p>
+                {% for factor, score in health.factors.items() %}
+                <div class="factor-row">
+                    <div class="factor-top">
+                        <span>{{ factor }}</span>
+                        <span class="fscore">{{ score }}/100</span>
+                    </div>
+                    <div class="factor-bar">
+                        <div class="fill" style="width: {{ score }}%; background: {% if score >= 70 %}#16a34a{% elif score >= 40 %}#d97706{% else %}#dc2626{% endif %};"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showTab(name) {
+        document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === name); });
+        document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.toggle('active', p.id === 'tab-' + name); });
+    }
+    document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { showTab(btn.dataset.tab); });
+    });
+</script>
+
+{% if trend_labels or spending_breakdown %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+    {% if trend_labels %}
+    new Chart(document.getElementById('cashFlowChart'), {
+        type: 'line',
+        data: {
+            labels: {{ trend_labels | tojson }},
+            datasets: [
+                { label: 'Income', data: {{ trend_income | tojson }}, borderColor: '#16a34a', backgroundColor: 'rgba(22,163,74,0.08)', tension: 0.3 },
+                { label: 'Expenses', data: {{ trend_expenses | tojson }}, borderColor: '#dc2626', backgroundColor: 'rgba(220,38,38,0.08)', tension: 0.3 },
+                { label: 'Savings', data: {{ trend_savings | tojson }}, borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.08)', tension: 0.3 }
+            ]
+        },
+        options: { plugins: { legend: { position: 'bottom' } } }
+    });
+    {% endif %}
+
+    {% if spending_breakdown %}
+    {% set colors = ['#2458D6', '#B7791F', '#16814A', '#6D5BD0', '#D23C3C', '#0E7C86', '#C2447D', '#4B7BEA'] %}
+    new Chart(document.getElementById('spendingPieChart'), {
+        type: 'pie',
+        data: {
+            labels: {{ spending_breakdown | map(attribute='category_name') | list | tojson }},
+            datasets: [{
+                data: {{ spending_breakdown | map(attribute='total') | list | tojson }},
+                backgroundColor: [{% for c in spending_breakdown %}{{ colors[loop.index0 % colors|length] | tojson }}{% if not loop.last %},{% endif %}{% endfor %}],
+                borderColor: '#ffffff',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            maintainAspectRatio: true,
+            aspectRatio: 1,
+            plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 }, padding: 8 } }
+            }
+        }
+    });
+    {% endif %}
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block title %}Expenses{% endblock %}
+{% block card_class %}wide{% endblock %}
+{% block heading %}Expenses & Income{% endblock %}
+{% block content %}
+
+<div class="links" style="text-align:left; margin-bottom:16px;">
+    <a href="{{ url_for('import_transactions') }}">📥 Import from CSV</a> ·
+    <a href="{{ url_for('recurring') }}">🔁 Manage recurring transactions</a> ·
+    <a href="{{ url_for('categories') }}">🏷️ Manage categories</a>
+</div>
+
+<form method="POST" action="{{ url_for('expenses') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="grid-2">
+        <div>
+            <label for="type">Type</label>
+            <select id="type" name="type">
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+            </select>
+        </div>
+        <div>
+            <label for="category_id">Category</label>
+            <select id="category_id" name="category_id" required>
+                {% for c in categories %}
+                <option value="{{ c['id'] }}" data-type="{{ c['type'] }}">{{ c['name'] }} ({{ c['type'] }})</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    <div class="grid-2">
+        <div>
+            <label for="amount">Amount</label>
+            <input type="number" step="0.01" min="0.01" id="amount" name="amount" required>
+        </div>
+        <div>
+            <label for="transaction_date">Date</label>
+            <input type="date" id="transaction_date" name="transaction_date" value="{{ today }}" required>
+        </div>
+    </div>
+    <label for="description">Description (optional)</label>
+    <input type="text" id="description" name="description" placeholder="e.g. Grocery shopping, Swiggy, Uber, Netflix...">
+    <div id="suggestNote" style="font-size:12px; color:#2563eb; margin-top:6px; display:none;"></div>
+
+    <button type="submit">Add Transaction</button>
+</form>
+
+<div class="section-title" style="display:flex; align-items:center; justify-content:space-between;">
+    <span>Transactions {% if total_count %}<span style="color:var(--muted); font-weight:500; font-size:12.5px;">({{ total_count }} total)</span>{% endif %}</span>
+    {% if total_count %}
+    <a href="{{ url_for('export_transactions_csv', q=q, type=filter_type, category_id=filter_category_id, date_from=date_from, date_to=date_to) }}"
+       class="quick-btn" style="font-size:11.5px;">⬇ Export CSV</a>
+    {% endif %}
+</div>
+
+<form method="GET" action="{{ url_for('expenses') }}" class="filter-bar">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search description…">
+    <select name="type">
+        <option value="">All types</option>
+        <option value="income" {% if filter_type == 'income' %}selected{% endif %}>Income</option>
+        <option value="expense" {% if filter_type == 'expense' %}selected{% endif %}>Expense</option>
+    </select>
+    <select name="category_id">
+        <option value="">All categories</option>
+        {% for c in categories %}
+        <option value="{{ c['id'] }}" {% if filter_category_id == c['id']|string %}selected{% endif %}>{{ c['name'] }}</option>
+        {% endfor %}
+    </select>
+    <input type="date" name="date_from" value="{{ date_from }}" title="From date">
+    <input type="date" name="date_to" value="{{ date_to }}" title="To date">
+    <button type="submit" class="filter-apply">Filter</button>
+    {% if has_filters %}<a href="{{ url_for('expenses') }}" class="filter-clear">Clear</a>{% endif %}
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Category</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for t in transactions %}
+        <tr>
+            <td>{{ t['transaction_date'] }}</td>
+            <td>{{ t['description'] or '—' }}</td>
+            <td>{{ t['category_name'] }}</td>
+            <td><span class="tag {{ t['type'] }}">{{ t['type'] }}</span></td>
+            <td>{{ t['amount'] | money }}</td>
+            <td>
+                <form method="POST" action="{{ url_for('delete_transaction', txn_id=t['id']) }}"
+                      onsubmit="return confirm('Delete this transaction?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" style="text-align:center;color:#9ca3af;">
+            {% if has_filters %}No transactions match your filters.{% else %}No transactions yet.{% endif %}
+        </td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if total_pages > 1 %}
+{% set qs = {'q': q, 'type': filter_type, 'category_id': filter_category_id, 'date_from': date_from, 'date_to': date_to} %}
+<div class="pagination">
+    <a href="{{ url_for('expenses', page=page-1, **qs) }}" class="{{ 'disabled' if page <= 1 }}">← Prev</a>
+    <span class="page-info">Page {{ page }} of {{ total_pages }}</span>
+    <a href="{{ url_for('expenses', page=page+1, **qs) }}" class="{{ 'disabled' if page >= total_pages }}">Next →</a>
+</div>
+{% endif %}
+
+<script>
+    // Keep the category dropdown in sync with the selected transaction type,
+    // so users can't accidentally submit an expense category with type=income
+    // (or vice versa) — the server rejects that combination.
+    (function () {
+        var typeSelect = document.getElementById('type');
+        var categorySelect = document.getElementById('category_id');
+        var allOptions = Array.prototype.slice.call(categorySelect.options);
+
+        function filterCategories() {
+            var selectedType = typeSelect.value;
+            var previousValue = categorySelect.value;
+            categorySelect.innerHTML = '';
+
+            allOptions
+                .filter(function (opt) { return opt.dataset.type === selectedType; })
+                .forEach(function (opt) { categorySelect.appendChild(opt.cloneNode(true)); });
+
+            // Restore previous selection if it's still valid for the new type,
+            // otherwise default to the first available option.
+            var stillValid = Array.prototype.some.call(
+                categorySelect.options,
+                function (opt) { return opt.value === previousValue; }
+            );
+            if (stillValid) {
+                categorySelect.value = previousValue;
+            } else if (categorySelect.options.length > 0) {
+                categorySelect.selectedIndex = 0;
+            }
+        }
+
+        typeSelect.addEventListener('change', filterCategories);
+        filterCategories(); // run once on page load
+    })();
+
+    // Smart category suggestion: as the user types a description, guess the
+    // category from common keywords (same logic used by CSV import) and
+    // offer to auto-select it — saves picking a category manually every time.
+    (function () {
+        var keywordMap = {{ keyword_map | tojson }};
+        var descriptionInput = document.getElementById('description');
+        var categorySelect = document.getElementById('category_id');
+        var typeSelect = document.getElementById('type');
+        var suggestNote = document.getElementById('suggestNote');
+        var userEditedCategory = false;
+
+        categorySelect.addEventListener('change', function () { userEditedCategory = true; });
+
+        descriptionInput.addEventListener('input', function () {
+            var text = descriptionInput.value.toLowerCase();
+            var matchedCategory = null;
+
+            for (var keyword in keywordMap) {
+                if (text.indexOf(keyword) !== -1) {
+                    matchedCategory = keywordMap[keyword];
+                    break;
+                }
+            }
+
+            if (!matchedCategory) {
+                suggestNote.style.display = 'none';
+                return;
+            }
+
+            // Find the matching <option> for the current type
+            var options = Array.prototype.slice.call(categorySelect.options);
+            var match = options.find(function (opt) {
+                return opt.textContent.toLowerCase().indexOf(matchedCategory.toLowerCase()) === 0;
+            });
+
+            if (match) {
+                suggestNote.textContent = '💡 Suggested category: ' + matchedCategory +
+                    (userEditedCategory ? ' (click to apply)' : ' — auto-selected');
+                suggestNote.style.display = 'block';
+                suggestNote.style.cursor = 'pointer';
+                suggestNote.onclick = function () {
+                    categorySelect.value = match.value;
+                    userEditedCategory = false;
+                };
+                // Auto-apply only if the user hasn't manually changed the category yet
+                if (!userEditedCategory) {
+                    categorySelect.value = match.value;
+                }
+            } else {
+                suggestNote.style.display = 'none';
+            }
+        });
+    })();
+</script>
+{% endblock %}

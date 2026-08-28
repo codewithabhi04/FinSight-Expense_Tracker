@@ -14,8 +14,8 @@ Run:
 
     Set environment variables before running (do NOT hardcode secrets):
         export SECRET_KEY="a-long-random-string"
-        export SMTP_EMAIL="abhishekghatmal1@gmail.com"
-        export SMTP_APP_PASSWORD="psoe elbs urgw uztw"
+        export SMTP_EMAIL="yourmail@gmail.com"
+        export SMTP_APP_PASSWORD="Password"
 
     python app.py
 
